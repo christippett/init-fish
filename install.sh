@@ -1,0 +1,300 @@
+#!/bin/bash
+#
+# init.fish - Universal Fish Shell Installer
+# https://init.fish
+#
+# Installs Fish shell and essential tooling across different platforms
+#
+set -euo pipefail
+
+# --- Helper Functions ---
+err() { echo -e "\033[1;31m[ERROR]\033[0m $1" >&2; exit 1; }
+info() { echo -e "\033[1;32m[INFO]\033[0m $1"; }
+warn() { echo -e "\033[1;33m[WARN]\033[0m $1"; }
+log() {
+    printf '\e[1;34m%s\e[0m\n' "$1";
+}
+
+DIVIDER="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+
+# --- Pre-flight Checks ---
+run_preflight_checks() {
+    # --- Root Check ---
+    # if [[ $EUID -ne 0 ]]; then
+    #   err "This script must be run as root. Please use sudo or switch to the root user."
+    # fi
+
+    # --- Command Check ---
+    REQUIRED_CMDS=(unzip mktemp grep sort find)
+    DOWNLOAD_CMDS=(wget curl)
+    MISSING_CMDS=()
+
+    for cmd in "${REQUIRED_CMDS[@]}"; do
+      command -v "$cmd" >/dev/null 2>&1 || MISSING_CMDS+=("$cmd")
+    done
+    for cmd in "${DOWNLOAD_CMDS[@]}"; do
+      if command -v "$cmd" >/dev/null 2>&1; then DOWNLOAD_CMD="$cmd"; break; fi
+    done
+    [[ ${#MISSING_CMDS[@]} -ne 0 ]] && err "Missing commands: ${MISSING_CMDS[*]}"
+    [[ -z "$DOWNLOAD_CMD" ]] && err "No download command found (wget/curl)"
+    info "All required commands are present."
+}
+
+# --- Detect OS and Package Manager ---
+detect_os() {
+    OS=$(uname -s)
+    ARCH=$(uname -m)
+
+    info "Detected OS: $OS ($ARCH)"
+
+    case "$OS" in
+        Darwin)
+            OS_TYPE="macos"
+            if command -v brew >/dev/null 2>&1; then
+                PKG_MANAGER="brew"
+            else
+                err "Homebrew not found. Please install Homebrew first: https://brew.sh"
+            fi
+            ;;
+        Linux)
+            OS_TYPE="linux"
+            if [ -f /etc/os-release ]; then
+                . /etc/os-release
+                DISTRO=$ID
+            else
+                DISTRO="unknown"
+            fi
+
+            # Detect package manager
+            if command -v apt-get >/dev/null 2>&1; then
+                PKG_MANAGER="apt"
+            elif command -v dnf >/dev/null 2>&1; then
+                PKG_MANAGER="dnf"
+            elif command -v yum >/dev/null 2>&1; then
+                PKG_MANAGER="yum"
+            elif command -v pacman >/dev/null 2>&1; then
+                PKG_MANAGER="pacman"
+            elif command -v apk >/dev/null 2>&1; then
+                PKG_MANAGER="apk"
+            elif command -v zypper >/dev/null 2>&1; then
+                PKG_MANAGER="zypper"
+            else
+                err "No supported package manager found. Supported: apt, dnf, yum, pacman, apk, zypper"
+            fi
+            info "Detected package manager: $PKG_MANAGER"
+            ;;
+        *)
+            err "Unsupported operating system: $OS"
+            ;;
+    esac
+}
+
+# --- Check if Fish is Already Installed ---
+check_fish_installed() {
+    if command -v fish >/dev/null 2>&1; then
+        FISH_VERSION=$(fish --version 2>/dev/null | awk '{print $3}')
+        info "Fish shell is already installed: $FISH_VERSION"
+        return 0
+    else
+        return 1
+    fi
+}
+
+# --- Install Fish Shell ---
+install_fish() {
+    info "Installing Fish shell..."
+
+    case "$PKG_MANAGER" in
+        brew)
+            brew install fish
+            ;;
+        apt)
+            sudo apt-get update
+            sudo apt-get install -y fish
+            ;;
+        dnf)
+            sudo dnf install -y fish
+            ;;
+        yum)
+            sudo yum install -y fish
+            ;;
+        pacman)
+            sudo pacman -S --noconfirm fish
+            ;;
+        apk)
+            sudo apk add --no-cache fish
+            ;;
+        zypper)
+            sudo zypper install -y fish
+            ;;
+        *)
+            err "Package manager $PKG_MANAGER not supported"
+            ;;
+    esac
+
+    if command -v fish >/dev/null 2>&1; then
+        FISH_VERSION=$(fish --version 2>/dev/null | awk '{print $3}')
+        info "Fish shell installed successfully: $FISH_VERSION"
+    else
+        err "Fish installation failed"
+    fi
+}
+
+# --- Create Fish Config Directory ---
+setup_fish_config() {
+    FISH_CONFIG_DIR="$HOME/.config/fish"
+    FISH_CONFIG_FILE="$FISH_CONFIG_DIR/config.fish"
+
+    if [ -d "$FISH_CONFIG_DIR" ] && [ -f "$FISH_CONFIG_FILE" ]; then
+        info "Fish config already exists"
+        return
+    fi
+
+    if [ ! -d "$FISH_CONFIG_DIR" ]; then
+        info "Creating Fish config directory: $FISH_CONFIG_DIR"
+        mkdir -p "$FISH_CONFIG_DIR"
+    fi
+
+    if [ ! -f "$FISH_CONFIG_FILE" ]; then
+        info "Creating Fish config file: $FISH_CONFIG_FILE"
+        touch "$FISH_CONFIG_FILE"
+    fi
+}
+
+# --- Source Extras Installer ---
+source_extras_script() {
+    # Try to find extras.sh in the same directory as this script
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    EXTRAS_SCRIPT="$SCRIPT_DIR/extras.sh"
+
+    # Export PKG_MANAGER so extras.sh can use it
+    export PKG_MANAGER
+
+    if [ -f "$EXTRAS_SCRIPT" ]; then
+        source "$EXTRAS_SCRIPT"
+        return 0
+    else
+        # Try to download from same source if running from URL
+        if [ -n "${INIT_FISH_SOURCE:-}" ]; then
+            info "Downloading extras installer..."
+            local EXTRAS_URL="${INIT_FISH_SOURCE%/*}/extras.sh"
+            EXTRAS_SCRIPT="/tmp/init-fish-extras-$$.sh"
+
+            if command -v curl >/dev/null 2>&1; then
+                curl -fsSL "$EXTRAS_URL" -o "$EXTRAS_SCRIPT" 2>/dev/null || {
+                    warn "Could not download extras installer"
+                    return 1
+                }
+            elif command -v wget >/dev/null 2>&1; then
+                wget -q "$EXTRAS_URL" -O "$EXTRAS_SCRIPT" 2>/dev/null || {
+                    warn "Could not download extras installer"
+                    return 1
+                }
+            else
+                warn "Could not download extras installer (no curl or wget)"
+                return 1
+            fi
+
+            source "$EXTRAS_SCRIPT"
+            rm -f "$EXTRAS_SCRIPT"
+            return 0
+        else
+            warn "Extras installer not found, skipping optional components"
+            return 1
+        fi
+    fi
+}
+
+# --- Add Fish to /etc/shells ---
+add_fish_to_shells() {
+    FISH_PATH=$(command -v fish)
+
+    if [ -f /etc/shells ]; then
+        if grep -q "$FISH_PATH" /etc/shells; then
+            info "Fish is already in /etc/shells"
+        else
+            info "Adding Fish to /etc/shells (may require sudo)"
+            echo "$FISH_PATH" | sudo tee -a /etc/shells >/dev/null
+        fi
+    fi
+}
+
+# --- Offer to Change Default Shell ---
+offer_change_shell() {
+    FISH_PATH=$(command -v fish)
+    CURRENT_SHELL=$(basename "$SHELL")
+
+    if [[ $EUID -eq 0 ]]; then
+      warn "Skipping changing shell when running as root."
+      return
+    fi
+
+    if [ "$CURRENT_SHELL" = "fish" ]; then
+        info "Fish is already your default shell"
+        return
+    fi
+
+    echo ""
+    log "$DIVIDER"
+    log "Fish shell has been installed successfully!"
+    echo ""
+    log "To make Fish your default shell, run:"
+    log "  chsh -s $FISH_PATH"
+    echo ""
+    log "Then log out and log back in for the change to take effect."
+    log "$DIVIDER"
+    echo ""
+}
+
+# --- Main Installation Flow ---
+main() {
+    echo ""
+    log "$DIVIDER"
+    log "🐟 init.fish"
+    log "$DIVIDER"
+    echo ""
+
+    echo "Please choose an option:"
+    echo "1. Install Fish Shell"
+    echo "2. Install Extras"
+    read -p "Enter your choice [1-2]: " choice
+    echo ""
+
+    run_preflight_checks
+    detect_os
+
+    case "$choice" in
+        1)
+            # Check if Fish is already installed
+            if check_fish_installed; then
+                info "Skipping Fish installation"
+            else
+                install_fish
+            fi
+
+            setup_fish_config # Setup Fish config
+            add_fish_to_shells # Add Fish to /etc/shells
+            offer_change_shell
+
+            echo ""
+            echo "Installation complete!"
+            echo ""
+            echo "Start using Fish by running: fish"
+            echo "Documentation: https://fishshell.com/docs/current/"
+            echo ""
+            echo "🎣 Happy Fishing!"
+            echo ""
+            ;;
+        2)
+            if source_extras_script; then
+                # extras.sh was sourced, run the interactive installer
+                install_extras || true  # Don't fail if user skips extras
+            fi
+            ;;
+        *)
+            err "Invalid choice. Please run the script again and select a number between 1 and 2."
+            ;;
+    esac
+}
+
+main "$@"
