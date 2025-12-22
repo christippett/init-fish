@@ -1,0 +1,51 @@
+# Caddyfile for init.fish
+# Serves the install script to curl/wget and the homepage to browsers
+
+init.fish {
+    # Matcher for command-line tools (curl, wget, HTTPie, etc.)
+    @curl {
+        header User-Agent *curl*
+        header User-Agent *Wget*
+        header User-Agent *wget*
+        header User-Agent *HTTPie*
+        header User-Agent *httpie*
+        header User-Agent *fetch*
+    }
+    
+    # Handle CLI tool requests - return raw script
+    handle @curl {
+        root * /var/www/init.fish
+        rewrite * /install.sh
+        header Content-Type "text/plain; charset=utf-8"
+        header Cache-Control "public, max-age=300"
+        file_server
+    }
+    
+    # Handle browser requests - return homepage
+    handle {
+        root * /var/www/init.fish
+        file_server
+        
+        # Enable compression
+        encode gzip zstd
+        
+        # Security headers
+        header {
+            X-Content-Type-Options "nosniff"
+            X-Frame-Options "DENY"
+            X-XSS-Protection "1; mode=block"
+            Referrer-Policy "strict-origin-when-cross-origin"
+        }
+    }
+    
+    # Logging
+    log {
+        output file /var/log/caddy/init.fish.log
+        format json
+    }
+}
+
+# Optional: Redirect www to non-www
+www.init.fish {
+    redir https://init.fish{uri} permanent
+}
