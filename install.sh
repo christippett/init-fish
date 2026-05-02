@@ -7,15 +7,18 @@
 #
 set -euo pipefail
 
+# Global flags
+NON_INTERACTIVE=0
+
 # --- Helper Functions ---
 err() { echo -e "\033[1;31m[ERROR]\033[0m $1" >&2; exit 1; }
 info() { echo -e "\033[1;32m[INFO]\033[0m $1"; }
 warn() { echo -e "\033[1;33m[WARN]\033[0m $1"; }
 log() {
-    printf '\e[1;34m%s\e[0m\n' "$1";
+    printf "%*s" "$1"
+    printf '\e[1;34m%s\e[0m\n' "$2";
 }
-
-DIVIDER="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+DIVIDER="〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜"
 
 # --- Pre-flight Checks ---
 run_preflight_checks() {
@@ -93,7 +96,7 @@ detect_os() {
 check_fish_installed() {
     if command -v fish >/dev/null 2>&1; then
         FISH_VERSION=$(fish --version 2>/dev/null | awk '{print $3}')
-        info "Fish shell is already installed: $FISH_VERSION"
+        info "Detected existing Fish installation: $FISH_VERSION"
         return 0
     else
         return 1
@@ -146,7 +149,7 @@ setup_fish_config() {
     FISH_CONFIG_FILE="$FISH_CONFIG_DIR/config.fish"
 
     if [ -d "$FISH_CONFIG_DIR" ] && [ -f "$FISH_CONFIG_FILE" ]; then
-        info "Fish config already exists"
+        info "Existing Fish config found"
         return
     fi
 
@@ -211,7 +214,7 @@ add_fish_to_shells() {
 
     if [ -f /etc/shells ]; then
         if grep -q "$FISH_PATH" /etc/shells; then
-            info "Fish is already in /etc/shells"
+            info "Fish already listed in /etc/shells"
         else
             info "Adding Fish to /etc/shells (may require sudo)"
             echo "$FISH_PATH" | sudo tee -a /etc/shells >/dev/null
@@ -230,35 +233,87 @@ offer_change_shell() {
     fi
 
     if [ "$CURRENT_SHELL" = "fish" ]; then
-        info "Fish is already your default shell"
+        info "The current user's shell is already set to Fish"
         return
+    else
+        if [ "${NON_INTERACTIVE:-0}" -eq 1 ]; then
+            info "Non-interactive mode: Skipping shell change prompt"
+            info "To change your default shell later, run: chsh -s $FISH_PATH"
+        else
+            read -p "Do you want to change your default shell to Fish? (y/N) " answer
+            if [[ "$answer" =~ ^[Yy]$ ]]; then
+                chsh -s "$FISH_PATH"
+                info "Default shell changed to Fish. Please log out and log back in for the change to take effect."
+            else
+                info "Default shell not changed. You can change it later by running: chsh -s $FISH_PATH"
+            fi
+        fi
     fi
+}
 
-    echo ""
-    log "$DIVIDER"
-    log "Fish shell has been installed successfully!"
-    echo ""
-    log "To make Fish your default shell, run:"
-    log "  chsh -s $FISH_PATH"
-    echo ""
-    log "Then log out and log back in for the change to take effect."
-    log "$DIVIDER"
-    echo ""
+# --- Help Function ---
+show_help() {
+    cat << EOF
+Usage: bash install.sh [OPTIONS]
+
+Universal Fish Shell Installer
+
+OPTIONS:
+    -y, --yes           Non-interactive mode. Automatically installs Fish shell
+                        without prompts. Skips shell change prompt.
+    -h, --help          Show this help message
+
+INTERACTIVE MODE (default):
+    Without flags, the script will show a menu with options:
+    1. Install Fish - Install and configure Fish shell
+    2. Install plugins + extras - Install Fisher, Tide, fzf (interactive only)
+
+EXAMPLES:
+    # Interactive installation
+    bash install.sh
+
+    # Non-interactive installation (for CI/CD, Docker, automation)
+    bash install.sh -y
+
+    # Remote non-interactive installation
+    curl -fsSL https://init.fish | bash -s -- -y
+
+For more information, visit: https://init.fish
+EOF
 }
 
 # --- Main Installation Flow ---
 main() {
+    # Parse command-line arguments
+    for arg in "$@"; do
+        case "$arg" in
+            -y|--yes)
+                NON_INTERACTIVE=1
+                ;;
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            *)
+                err "Unknown option: $arg. Use -h for help."
+                ;;
+        esac
+    done
+
     echo ""
-    log "$DIVIDER"
-    log "🐟 init.fish"
-    log "$DIVIDER"
+    log 1 "🌊 init.fish"
     echo ""
 
-    echo "Please choose an option:"
-    echo "1. Install Fish Shell"
-    echo "2. Install Extras"
-    read -p "Enter your choice [1-2]: " choice
-    echo ""
+    if [ "$NON_INTERACTIVE" -eq 1 ]; then
+        info "Running in non-interactive mode (-y flag)"
+        choice="1"
+    else
+        echo "Please choose an option:"
+        echo "1. Install Fish shell"
+        echo "2. Install plugins"
+        read -p "Enter your choice [1-2]: " choice
+        echo ""
+    fi
 
     run_preflight_checks
     detect_os
@@ -277,12 +332,14 @@ main() {
             offer_change_shell
 
             echo ""
-            echo "Installation complete!"
+            log 0 "$DIVIDER"
             echo ""
-            echo "Start using Fish by running: fish"
-            echo "Documentation: https://fishshell.com/docs/current/"
+            log 1 "Installation complete!"
+            log 3 "⁃ Documentation: https://fishshell.com/docs/current/"
             echo ""
-            echo "🎣 Happy Fishing!"
+            log 1 "Happy Fishing! 🎣"
+            echo ""
+            log 0 "$DIVIDER"
             echo ""
             ;;
         2)
