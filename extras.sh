@@ -16,6 +16,40 @@ fi
 if ! type warn >/dev/null 2>&1; then
     warn() { echo -e "\033[1;33m[WARN]\033[0m $1"; }
 fi
+if ! type read_user_input >/dev/null 2>&1; then
+    read_user_input() {
+        local var_name="$1"
+        local prompt="${2:-}"
+        local value=""
+
+        if [[ -t 0 ]]; then
+            if [[ -n "$prompt" ]]; then
+                read -r -p "$prompt" value || return 1
+            else
+                read -r value || return 1
+            fi
+            printf -v "$var_name" '%s' "$value"
+            return 0
+        fi
+
+        if read -r value; then
+            printf -v "$var_name" '%s' "$value"
+            return 0
+        fi
+
+        if [[ -r /dev/tty ]]; then
+            if [[ -n "$prompt" ]]; then
+                read -r -p "$prompt" value < /dev/tty || return 1
+            else
+                read -r value < /dev/tty || return 1
+            fi
+            printf -v "$var_name" '%s' "$value"
+            return 0
+        fi
+
+        return 1
+    }
+fi
 
 # --- Extras Configuration ---
 # Default selections (1=selected, 0=not selected)
@@ -101,7 +135,10 @@ handle_menu_choice() {
 run_extras_menu() {
     while true; do
         show_extras_menu
-        read -r choice
+        if ! read_user_input choice; then
+            warn "Unable to read interactive input. Skipping extras installation."
+            return 1
+        fi
         
         handle_menu_choice "$choice"
         local result=$?

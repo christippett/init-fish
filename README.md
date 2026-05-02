@@ -6,7 +6,7 @@ extras including [Fisher](https://github.com/jorgebucaran/fisher), [Tide](https:
 ## Usage
 
 ```bash
-curl init.fish | sh
+curl -fsSL https://init.fish | bash
 ```
 
 

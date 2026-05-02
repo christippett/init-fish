@@ -18,6 +18,43 @@ log() {
     printf "%*s" "$1"
     printf '\e[1;34m%s\e[0m\n' "$2";
 }
+
+read_user_input() {
+    local var_name="$1"
+    local prompt="${2:-}"
+    local value=""
+
+    if [[ -t 0 ]]; then
+        if [[ -n "$prompt" ]]; then
+            read -r -p "$prompt" value || return 1
+        else
+            read -r value || return 1
+        fi
+        printf -v "$var_name" '%s' "$value"
+        return 0
+    fi
+
+    # If input is piped into the script, consume that first.
+    if read -r value; then
+        printf -v "$var_name" '%s' "$value"
+        return 0
+    fi
+
+    # When running via "curl ... | bash", stdin is exhausted script content.
+    # Fall back to the controlling terminal for interactive prompts.
+    if [[ -r /dev/tty ]]; then
+        if [[ -n "$prompt" ]]; then
+            read -r -p "$prompt" value < /dev/tty || return 1
+        else
+            read -r value < /dev/tty || return 1
+        fi
+        printf -v "$var_name" '%s' "$value"
+        return 0
+    fi
+
+    return 1
+}
+
 DIVIDER="〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜"
 
 # --- Pre-flight Checks ---
@@ -240,7 +277,10 @@ offer_change_shell() {
             info "Non-interactive mode: Skipping shell change prompt"
             info "To change your default shell later, run: chsh -s $FISH_PATH"
         else
-            read -p "Do you want to change your default shell to Fish? (y/N) " answer
+            if ! read_user_input answer "Do you want to change your default shell to Fish? (y/N) "; then
+                warn "Unable to read interactive input. Default shell not changed."
+                answer="n"
+            fi
             if [[ "$answer" =~ ^[Yy]$ ]]; then
                 chsh -s "$FISH_PATH"
                 info "Default shell changed to Fish. Please log out and log back in for the change to take effect."
@@ -311,7 +351,9 @@ main() {
         echo "Please choose an option:"
         echo "1. Install Fish shell"
         echo "2. Install plugins"
-        read -p "Enter your choice [1-2]: " choice
+        if ! read_user_input choice "Enter your choice [1-2]: "; then
+            err "Unable to read interactive input. Re-run with '-y' for non-interactive mode."
+        fi
         echo ""
     fi
 
