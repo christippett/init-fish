@@ -1,0 +1,34 @@
+# Exclude version control
+.git/
+.gitignore
+
+# Exclude macOS files
+.DS_Store
+
+# Exclude IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Exclude documentation (we COPY what we need explicitly)
+*.md
+!test/README.md
+
+# Exclude web server files (not needed in test container)
+Caddyfile
+index.html
+
+# Exclude agent documentation
+AGENTS.md
+
+# Exclude crush directory
+.crush/
+
+# Exclude any build artifacts or logs
+*.log
+*.tmp
+
+# Exclude test results if any
+test-results/
