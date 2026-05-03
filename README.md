@@ -22,6 +22,7 @@ curl -fsSL https://init.fish | bash
 
 ### macOS
 - **Homebrew**: brew
+- **MacPorts**: port
 
 ### Linux
 
@@ -40,7 +41,7 @@ curl -fsSL https://init.fish | bash
 Use `-y`/`--yes` for automated installations:
 
 ```bash
-curl init.fish | bash -s -- -y
+curl -fsSL init.fish | bash -s -- -y
 ```
 
 
@@ -49,5 +50,5 @@ curl init.fish | bash -s -- -y
 View all available options:
 
 ```bash
-curl init.fish | bash -s -- --help
+curl -fsSL init.fish | bash -s -- --help
 ```

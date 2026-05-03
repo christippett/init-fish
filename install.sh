@@ -92,9 +92,12 @@ detect_os() {
             OS_TYPE="macos"
             if command -v brew >/dev/null 2>&1; then
                 PKG_MANAGER="brew"
+            elif command -v port >/dev/null 2>&1; then
+                PKG_MANAGER="port"
             else
-                err "Homebrew not found. Please install Homebrew first: https://brew.sh"
+                err "No supported macOS package manager found. Install Homebrew (https://brew.sh) or MacPorts (https://www.macports.org/install.php)"
             fi
+            info "Detected package manager: $PKG_MANAGER"
             ;;
         Linux)
             OS_TYPE="linux"
@@ -147,6 +150,9 @@ install_fish() {
     case "$PKG_MANAGER" in
         brew)
             brew install fish
+            ;;
+        port)
+            sudo port install fish
             ;;
         apt)
             sudo apt-get update
