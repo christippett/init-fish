@@ -93,6 +93,24 @@
         }
       }
     </style>
+    <!-- Privacy-friendly analytics by Plausible -->
+    <script
+      async
+      src="https://plausible.io/js/pa-La6HCRmMnef75aj-vnYar.js"
+    ></script>
+    <script>
+      ((window.plausible =
+        window.plausible ||
+        function () {
+          (plausible.q = plausible.q || []).push(arguments);
+        }),
+        (plausible.init =
+          plausible.init ||
+          function (i) {
+            plausible.o = i || {};
+          }));
+      plausible.init();
+    </script>
   </head>
   <body
     class="h-screen w-screen flex items-center justify-center relative select-none"
@@ -472,6 +490,7 @@
           showFeedback();
           triggerSurprise(e); // Fish gets surprised when you copy!
         }
+        plausible("copy");
       }
 
       function showFeedback() {
