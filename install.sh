@@ -132,6 +132,81 @@ detect_os() {
     esac
 }
 
+# --- Configure Official Fish APT Sources ---
+setup_official_fish_apt_repo() {
+    if [ "$PKG_MANAGER" != "apt" ]; then
+        return 0
+    fi
+
+    case "${DISTRO:-}" in
+        debian)
+            setup_debian_fish_apt_repo
+            ;;
+        ubuntu)
+            setup_ubuntu_fish_apt_repo
+            ;;
+    esac
+}
+
+setup_debian_fish_apt_repo() {
+    local debian_version="${VERSION_ID:-}"
+    local repo_base
+    local key_url
+    local keyring="/usr/share/keyrings/fish-archive-keyring.gpg"
+    local list_file="/etc/apt/sources.list.d/fish-shell.list"
+    local tmp_key
+
+    debian_version="${debian_version%%.*}"
+    [ -z "$debian_version" ] && err "Unable to detect Debian VERSION_ID for Fish repository setup"
+
+    repo_base="https://download.opensuse.org/repositories/shells:/fish/Debian_${debian_version}"
+    key_url="$repo_base/Release.key"
+
+    info "Configuring official Fish repository for Debian..."
+    sudo apt-get update
+    sudo apt-get install -y ca-certificates gnupg
+
+    tmp_key=$(mktemp)
+    if [ "$DOWNLOAD_CMD" = "curl" ]; then
+        curl -fsSL "$key_url" -o "$tmp_key" || {
+            rm -f "$tmp_key"
+            err "Failed to download Fish repository key from $key_url"
+        }
+    else
+        wget -q "$key_url" -O "$tmp_key" || {
+            rm -f "$tmp_key"
+            err "Failed to download Fish repository key from $key_url"
+        }
+    fi
+
+    gpg --dearmor < "$tmp_key" | sudo tee "$keyring" >/dev/null || {
+        rm -f "$tmp_key"
+        err "Failed to install Fish repository keyring at $keyring"
+    }
+    rm -f "$tmp_key"
+
+    echo "deb [signed-by=$keyring] $repo_base/ /" | sudo tee "$list_file" >/dev/null || {
+        err "Failed to write Fish repository source file: $list_file"
+    }
+
+    info "Configured official Fish Debian repository"
+}
+
+setup_ubuntu_fish_apt_repo() {
+    info "Configuring official Fish repository for Ubuntu..."
+
+    if ! command -v add-apt-repository >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y software-properties-common
+    fi
+
+    sudo add-apt-repository -y ppa:fish-shell/release-4 || {
+        err "Failed to add Fish Ubuntu repository: ppa:fish-shell/release-4"
+    }
+
+    info "Configured official Fish Ubuntu repository"
+}
+
 # --- Check if Fish is Already Installed ---
 check_fish_installed() {
     if command -v fish >/dev/null 2>&1; then
@@ -155,6 +230,7 @@ install_fish() {
             sudo port install fish
             ;;
         apt)
+            setup_official_fish_apt_repo
             sudo apt-get update
             sudo apt-get install -y fish
             ;;
