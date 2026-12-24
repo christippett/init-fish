@@ -1,0 +1,45 @@
+name: Release install.sh
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate install.sh
+        run: |
+          sh -n install.sh
+          shellcheck -s sh install.sh
+
+      - name: Generate checksum
+        run: sha256sum install.sh > install.sh.sha256
+
+      - name: Attest install.sh
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: install.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" install.sh install.sh.sha256 --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              install.sh \
+              install.sh.sha256 \
+              --title "${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
