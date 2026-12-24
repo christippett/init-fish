@@ -1,114 +1,109 @@
-#!/bin/bash
+#!/bin/sh
 #
 # init.fish - Universal Fish Shell Installer
 # https://init.fish
 #
-# Installs Fish shell and essential tooling across different platforms
+# Installs Fish shell using your OS's native package manager, creates
+# ~/.config/fish/config.fish, and registers Fish in /etc/shells.
 #
-set -euo pipefail
+set -eu
 
-# Global flags
-NON_INTERACTIVE=0
+TARGET_MAJOR=4
 
-# --- Helper Functions ---
-err() { echo -e "\033[1;31m[ERROR]\033[0m $1" >&2; exit 1; }
-info() { echo -e "\033[1;32m[INFO]\033[0m $1"; }
-warn() { echo -e "\033[1;33m[WARN]\033[0m $1"; }
-log() {
-    printf "%*s" "$1"
-    printf '\e[1;34m%s\e[0m\n' "$2";
-}
+# --- Output Helpers ---
+info() { printf '\033[1;32m[INFO]\033[0m %s\n' "$1"; }
+warn() { printf '\033[1;33m[WARN]\033[0m %s\n' "$1" >&2; }
+err()  { printf '\033[1;31m[ERROR]\033[0m %s\n' "$1" >&2; exit 1; }
 
-read_user_input() {
-    local var_name="$1"
-    local prompt="${2:-}"
-    local value=""
-
-    if [[ -t 0 ]]; then
-        if [[ -n "$prompt" ]]; then
-            read -r -p "$prompt" value || return 1
-        else
-            read -r value || return 1
-        fi
-        printf -v "$var_name" '%s' "$value"
+# --- Privilege & Network Helpers ---
+resolve_sudo() {
+    if [ "${SUDO_RESOLVED:-0}" -eq 1 ]; then
         return 0
     fi
 
-    # If input is piped into the script, consume that first.
-    if read -r value; then
-        printf -v "$var_name" '%s' "$value"
-        return 0
+    if [ "$(id -u)" -eq 0 ]; then
+        SUDO=""
+    elif command -v sudo >/dev/null 2>&1; then
+        SUDO="sudo"
+    elif command -v doas >/dev/null 2>&1; then
+        SUDO="doas"
+    elif command -v run0 >/dev/null 2>&1; then
+        SUDO="run0"
+    else
+        err "Root privileges required. Re-run as root or install sudo, doas, or run0."
     fi
 
-    # When running via "curl ... | bash", stdin is exhausted script content.
-    # Fall back to the controlling terminal for interactive prompts.
-    if [[ -r /dev/tty ]]; then
-        if [[ -n "$prompt" ]]; then
-            read -r -p "$prompt" value < /dev/tty || return 1
-        else
-            read -r value < /dev/tty || return 1
-        fi
-        printf -v "$var_name" '%s' "$value"
-        return 0
+    SUDO_RESOLVED=1
+}
+
+run_root() {
+    resolve_sudo
+    if [ -n "$SUDO" ]; then
+        printf '+ %s %s\n' "$SUDO" "$*" >&2
+        "$SUDO" "$@"
+    else
+        printf '+ %s\n' "$*" >&2
+        "$@"
+    fi
+}
+
+fetch() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$1"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O - "$1"
+    else
+        err "Either curl or wget is required to download $1"
+    fi
+}
+
+prompt_yes_no() {
+    if [ -t 0 ]; then
+        printf '%s' "$1"
+        read -r answer || return 1
+    elif [ -r /dev/tty ]; then
+        printf '%s' "$1"
+        read -r answer < /dev/tty || return 1
+    else
+        return 1
     fi
 
-    return 1
+    case "$answer" in
+        y|Y|yes|YES) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
-DIVIDER="〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜 〜"
-
-# --- Pre-flight Checks ---
-run_preflight_checks() {
-    # --- Root Check ---
-    # if [[ $EUID -ne 0 ]]; then
-    #   err "This script must be run as root. Please use sudo or switch to the root user."
-    # fi
-
-    # --- Command Check ---
-    REQUIRED_CMDS=(unzip mktemp grep sort find)
-    DOWNLOAD_CMDS=(wget curl)
-    MISSING_CMDS=()
-
-    for cmd in "${REQUIRED_CMDS[@]}"; do
-      command -v "$cmd" >/dev/null 2>&1 || MISSING_CMDS+=("$cmd")
-    done
-    for cmd in "${DOWNLOAD_CMDS[@]}"; do
-      if command -v "$cmd" >/dev/null 2>&1; then DOWNLOAD_CMD="$cmd"; break; fi
-    done
-    [[ ${#MISSING_CMDS[@]} -ne 0 ]] && err "Missing commands: ${MISSING_CMDS[*]}"
-    [[ -z "$DOWNLOAD_CMD" ]] && err "No download command found (wget/curl)"
-    info "All required commands are present."
-}
-
-# --- Detect OS and Package Manager ---
-detect_os() {
+# --- Step 1: Detect OS and Package Manager ---
+detect_platform() {
     OS=$(uname -s)
-    ARCH=$(uname -m)
+    DISTRO="unknown"
+    DISTRO_LIKE=""
+    DISTRO_VERSION=""
+    DISTRO_UBUNTU_CODENAME=""
 
-    info "Detected OS: $OS ($ARCH)"
+    info "Detected OS: $OS ($(uname -m))"
 
     case "$OS" in
         Darwin)
-            OS_TYPE="macos"
             if command -v brew >/dev/null 2>&1; then
                 PKG_MANAGER="brew"
             elif command -v port >/dev/null 2>&1; then
                 PKG_MANAGER="port"
             else
-                err "No supported macOS package manager found. Install Homebrew (https://brew.sh) or MacPorts (https://www.macports.org/install.php)"
+                err "No supported macOS package manager found. Install Homebrew (https://brew.sh) or MacPorts (https://www.macports.org)."
             fi
-            info "Detected package manager: $PKG_MANAGER"
             ;;
         Linux)
-            OS_TYPE="linux"
-            if [ -f /etc/os-release ]; then
+            if [ -r /etc/os-release ]; then
+                # shellcheck disable=SC1091
                 . /etc/os-release
-                DISTRO=$ID
-            else
-                DISTRO="unknown"
+                DISTRO="${ID:-unknown}"
+                DISTRO_LIKE="${ID_LIKE:-}"
+                DISTRO_VERSION="${VERSION_ID:-}"
+                DISTRO_UBUNTU_CODENAME="${UBUNTU_CODENAME:-}"
             fi
 
-            # Detect package manager
             if command -v apt-get >/dev/null 2>&1; then
                 PKG_MANAGER="apt"
             elif command -v dnf >/dev/null 2>&1; then
@@ -122,291 +117,257 @@ detect_os() {
             elif command -v zypper >/dev/null 2>&1; then
                 PKG_MANAGER="zypper"
             else
-                err "No supported package manager found. Supported: apt, dnf, yum, pacman, apk, zypper"
+                err "No supported package manager found (supported: apt, dnf, yum, pacman, apk, zypper)."
             fi
-            info "Detected package manager: $PKG_MANAGER"
             ;;
         *)
             err "Unsupported operating system: $OS"
             ;;
     esac
+
+    info "Detected package manager: $PKG_MANAGER"
 }
 
-# --- Configure Official Fish APT Sources ---
-setup_official_fish_apt_repo() {
-    if [ "$PKG_MANAGER" != "apt" ]; then
-        return 0
-    fi
+# --- Step 2: Configure Official Fish APT Repository (Debian / Ubuntu) ---
+setup_debian_apt_repo() {
+    debian_major="${DISTRO_VERSION%%.*}"
+    case "$debian_major" in
+        ""|*[!0-9]*)
+            warn "Debian VERSION_ID not detected (testing/sid?); using default apt repository."
+            return 0
+            ;;
+    esac
 
-    case "${DISTRO:-}" in
+    repo_base="https://download.opensuse.org/repositories/shells:/fish:/release:/${TARGET_MAJOR}/Debian_${debian_major}"
+    key_url="$repo_base/Release.key"
+    keyring="/usr/share/keyrings/fish-archive-keyring.gpg"
+    list_file="/etc/apt/sources.list.d/fish-shell.list"
+
+    info "Configuring official Fish repository for Debian $debian_major..."
+    run_root env DEBIAN_FRONTEND=noninteractive apt-get update
+    run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates gnupg
+
+    key_data=$(fetch "$key_url") || err "Failed to download Fish repository key from $key_url"
+    tmp_key=$(mktemp)
+    trap 'rm -f "$tmp_key"' EXIT HUP INT TERM
+
+    printf '%s\n' "$key_data" | gpg --dearmor > "$tmp_key" \
+        || err "Failed to process Fish repository key from $key_url"
+
+    run_root mkdir -p --mode=0755 /usr/share/keyrings
+    run_root install -m 0644 "$tmp_key" "$keyring"
+    rm -f "$tmp_key"
+    trap - EXIT HUP INT TERM
+
+    printf 'deb [signed-by=%s] %s/ /\n' "$keyring" "$repo_base" | run_root tee "$list_file" >/dev/null
+    run_root chmod 0644 "$list_file"
+}
+
+setup_ubuntu_apt_repo() {
+    info "Configuring official Fish repository for Ubuntu..."
+    if ! command -v add-apt-repository >/dev/null 2>&1; then
+        run_root env DEBIAN_FRONTEND=noninteractive apt-get update
+        run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y software-properties-common
+    fi
+    run_root env DEBIAN_FRONTEND=noninteractive add-apt-repository -y "ppa:fish-shell/release-${TARGET_MAJOR}" \
+        || err "Failed to add Fish Ubuntu PPA (ppa:fish-shell/release-${TARGET_MAJOR})."
+}
+
+setup_fish_apt_repo() {
+    case "$DISTRO" in
         debian)
-            setup_debian_fish_apt_repo
+            setup_debian_apt_repo
             ;;
         ubuntu)
-            setup_ubuntu_fish_apt_repo
+            setup_ubuntu_apt_repo
+            ;;
+        *)
+            case " $DISTRO_LIKE " in
+                *" ubuntu "*)
+                    if [ -n "$DISTRO_UBUNTU_CODENAME" ]; then
+                        setup_ubuntu_apt_repo
+                    fi
+                    ;;
+            esac
             ;;
     esac
 }
 
-setup_debian_fish_apt_repo() {
-    local debian_version="${VERSION_ID:-}"
-    local repo_base
-    local key_url
-    local keyring="/usr/share/keyrings/fish-archive-keyring.gpg"
-    local list_file="/etc/apt/sources.list.d/fish-shell.list"
-    local tmp_key
-
-    debian_version="${debian_version%%.*}"
-    [ -z "$debian_version" ] && err "Unable to detect Debian VERSION_ID for Fish repository setup"
-
-    repo_base="https://download.opensuse.org/repositories/shells:/fish/Debian_${debian_version}"
-    key_url="$repo_base/Release.key"
-
-    info "Configuring official Fish repository for Debian..."
-    sudo apt-get update
-    sudo apt-get install -y ca-certificates gnupg
-
-    tmp_key=$(mktemp)
-    if [ "$DOWNLOAD_CMD" = "curl" ]; then
-        curl -fsSL "$key_url" -o "$tmp_key" || {
-            rm -f "$tmp_key"
-            err "Failed to download Fish repository key from $key_url"
-        }
-    else
-        wget -q "$key_url" -O "$tmp_key" || {
-            rm -f "$tmp_key"
-            err "Failed to download Fish repository key from $key_url"
-        }
-    fi
-
-    gpg --dearmor < "$tmp_key" | sudo tee "$keyring" >/dev/null || {
-        rm -f "$tmp_key"
-        err "Failed to install Fish repository keyring at $keyring"
-    }
-    rm -f "$tmp_key"
-
-    echo "deb [signed-by=$keyring] $repo_base/ /" | sudo tee "$list_file" >/dev/null || {
-        err "Failed to write Fish repository source file: $list_file"
-    }
-
-    info "Configured official Fish Debian repository"
+# --- Step 3: Install or Upgrade Fish ---
+fish_major_version() {
+    fish --version 2>/dev/null | sed -n 's/.*version \([0-9][0-9]*\)\..*/\1/p'
 }
 
-setup_ubuntu_fish_apt_repo() {
-    info "Configuring official Fish repository for Ubuntu..."
-
-    if ! command -v add-apt-repository >/dev/null 2>&1; then
-        sudo apt-get update
-        sudo apt-get install -y software-properties-common
-    fi
-
-    sudo add-apt-repository -y ppa:fish-shell/release-4 || {
-        err "Failed to add Fish Ubuntu repository: ppa:fish-shell/release-4"
-    }
-
-    info "Configured official Fish Ubuntu repository"
-}
-
-# --- Check if Fish is Already Installed ---
-check_fish_installed() {
-    if command -v fish >/dev/null 2>&1; then
-        FISH_VERSION=$(fish --version 2>/dev/null | awk '{print $3}')
-        info "Detected existing Fish installation: $FISH_VERSION"
-        return 0
-    else
-        return 1
-    fi
-}
-
-# --- Install Fish Shell ---
 install_fish() {
-    info "Installing Fish shell..."
+    upgrading=0
+    if command -v fish >/dev/null 2>&1; then
+        current_ver=$(fish --version 2>/dev/null || printf 'unknown')
+        current_major=$(fish_major_version)
+        if [ -n "$current_major" ] && [ "$current_major" -lt "$TARGET_MAJOR" ]; then
+            info "Detected older Fish installation: $current_ver (latest major is ${TARGET_MAJOR}.x)"
+            if [ "$NON_INTERACTIVE" -eq 1 ] || prompt_yes_no "Upgrade Fish to ${TARGET_MAJOR}.x in place? (y/N) "; then
+                upgrading=1
+            else
+                info "Keeping existing Fish installation."
+                return 0
+            fi
+        else
+            info "Fish is already installed: $current_ver"
+            return 0
+        fi
+    fi
+
+    if [ "$upgrading" -eq 1 ]; then
+        info "Upgrading Fish shell in place..."
+    else
+        info "Installing Fish shell..."
+    fi
 
     case "$PKG_MANAGER" in
         brew)
-            brew install fish
+            if [ "$upgrading" -eq 1 ]; then
+                printf '+ brew upgrade fish\n' >&2
+                brew upgrade fish
+            else
+                printf '+ brew install fish\n' >&2
+                brew install fish
+            fi
             ;;
         port)
-            sudo port install fish
+            if [ "$upgrading" -eq 1 ]; then
+                run_root port upgrade fish
+            else
+                run_root port install fish
+            fi
             ;;
         apt)
-            setup_official_fish_apt_repo
-            sudo apt-get update
-            sudo apt-get install -y fish
+            setup_fish_apt_repo
+            run_root env DEBIAN_FRONTEND=noninteractive apt-get update
+            run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y fish
             ;;
         dnf)
-            sudo dnf install -y fish
+            if [ "$upgrading" -eq 1 ]; then
+                run_root dnf upgrade -y fish
+            else
+                run_root dnf install -y fish
+            fi
             ;;
         yum)
-            sudo yum install -y fish
+            if [ "$upgrading" -eq 1 ]; then
+                run_root yum update -y fish
+            else
+                run_root yum install -y fish
+            fi
             ;;
         pacman)
-            sudo pacman -S --noconfirm fish
+            run_root pacman -S --noconfirm fish
             ;;
         apk)
-            sudo apk add --no-cache fish
+            run_root apk add --no-cache --upgrade fish
             ;;
         zypper)
-            sudo zypper install -y fish
+            if [ "$upgrading" -eq 1 ]; then
+                run_root zypper --non-interactive update fish
+            else
+                run_root zypper --non-interactive install fish
+            fi
             ;;
         *)
-            err "Package manager $PKG_MANAGER not supported"
+            err "Unsupported package manager: $PKG_MANAGER"
             ;;
     esac
 
-    if command -v fish >/dev/null 2>&1; then
-        FISH_VERSION=$(fish --version 2>/dev/null | awk '{print $3}')
-        info "Fish shell installed successfully: $FISH_VERSION"
-    else
-        err "Fish installation failed"
+    command -v fish >/dev/null 2>&1 || err "Fish installation failed."
+    installed_ver=$(fish --version 2>/dev/null || printf 'fish')
+    info "Installed: $installed_ver"
+
+    if [ "$upgrading" -eq 1 ]; then
+        new_major=$(fish_major_version)
+        if [ -n "$new_major" ] && [ "$new_major" -lt "$TARGET_MAJOR" ]; then
+            warn "Active fish ($(command -v fish)) is still $installed_ver; another install may precede it in PATH or your distro repo has not packaged ${TARGET_MAJOR}.x yet."
+        fi
     fi
 }
 
-# --- Create Fish Config Directory ---
+# --- Step 4: Configure Fish & /etc/shells ---
 setup_fish_config() {
-    FISH_CONFIG_DIR="$HOME/.config/fish"
-    FISH_CONFIG_FILE="$FISH_CONFIG_DIR/config.fish"
+    config_dir="$HOME/.config/fish"
+    config_file="$config_dir/config.fish"
 
-    if [ -d "$FISH_CONFIG_DIR" ] && [ -f "$FISH_CONFIG_FILE" ]; then
-        info "Existing Fish config found"
-        return
+    if [ ! -d "$config_dir" ]; then
+        info "Creating Fish config directory: $config_dir"
+        mkdir -p "$config_dir"
     fi
 
-    if [ ! -d "$FISH_CONFIG_DIR" ]; then
-        info "Creating Fish config directory: $FISH_CONFIG_DIR"
-        mkdir -p "$FISH_CONFIG_DIR"
-    fi
-
-    if [ ! -f "$FISH_CONFIG_FILE" ]; then
-        info "Creating Fish config file: $FISH_CONFIG_FILE"
-        touch "$FISH_CONFIG_FILE"
+    if [ ! -f "$config_file" ]; then
+        info "Creating Fish config file: $config_file"
+        : > "$config_file"
     fi
 }
 
-# --- Source Extras Installer ---
-source_extras_script() {
-    # Try to find extras.sh in the same directory as this script
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    EXTRAS_SCRIPT="$SCRIPT_DIR/extras.sh"
-
-    # Export PKG_MANAGER so extras.sh can use it
-    export PKG_MANAGER
-
-    if [ -f "$EXTRAS_SCRIPT" ]; then
-        source "$EXTRAS_SCRIPT"
-        return 0
-    else
-        # Try to download from same source if running from URL
-        if [ -n "${INIT_FISH_SOURCE:-}" ]; then
-            info "Downloading extras installer..."
-            local EXTRAS_URL="${INIT_FISH_SOURCE%/*}/extras.sh"
-            EXTRAS_SCRIPT="/tmp/init-fish-extras-$$.sh"
-
-            if command -v curl >/dev/null 2>&1; then
-                curl -fsSL "$EXTRAS_URL" -o "$EXTRAS_SCRIPT" 2>/dev/null || {
-                    warn "Could not download extras installer"
-                    return 1
-                }
-            elif command -v wget >/dev/null 2>&1; then
-                wget -q "$EXTRAS_URL" -O "$EXTRAS_SCRIPT" 2>/dev/null || {
-                    warn "Could not download extras installer"
-                    return 1
-                }
-            else
-                warn "Could not download extras installer (no curl or wget)"
-                return 1
-            fi
-
-            source "$EXTRAS_SCRIPT"
-            rm -f "$EXTRAS_SCRIPT"
-            return 0
-        else
-            warn "Extras installer not found, skipping optional components"
-            return 1
-        fi
-    fi
-}
-
-# --- Add Fish to /etc/shells ---
 add_fish_to_shells() {
-    FISH_PATH=$(command -v fish)
-
-    if [ -f /etc/shells ]; then
-        if grep -q "$FISH_PATH" /etc/shells; then
-            info "Fish already listed in /etc/shells"
-        else
-            info "Adding Fish to /etc/shells (may require sudo)"
-            echo "$FISH_PATH" | sudo tee -a /etc/shells >/dev/null
-        fi
-    fi
-}
-
-# --- Offer to Change Default Shell ---
-offer_change_shell() {
-    FISH_PATH=$(command -v fish)
-    CURRENT_SHELL=$(basename "$SHELL")
-
-    if [[ $EUID -eq 0 ]]; then
-      warn "Skipping changing shell when running as root."
-      return
+    fish_path=$(command -v fish)
+    if [ ! -f /etc/shells ]; then
+        return 0
     fi
 
-    if [ "$CURRENT_SHELL" = "fish" ]; then
-        info "The current user's shell is already set to Fish"
-        return
+    if grep -Fxq "$fish_path" /etc/shells; then
+        info "Fish is already listed in /etc/shells"
     else
-        if [ "${NON_INTERACTIVE:-0}" -eq 1 ]; then
-            info "Non-interactive mode: Skipping shell change prompt"
-            info "To change your default shell later, run: chsh -s $FISH_PATH"
-        else
-            if ! read_user_input answer "Do you want to change your default shell to Fish? (y/N) "; then
-                warn "Unable to read interactive input. Default shell not changed."
-                answer="n"
-            fi
-            if [[ "$answer" =~ ^[Yy]$ ]]; then
-                chsh -s "$FISH_PATH"
-                info "Default shell changed to Fish. Please log out and log back in for the change to take effect."
-            else
-                info "Default shell not changed. You can change it later by running: chsh -s $FISH_PATH"
-            fi
-        fi
+        info "Adding $fish_path to /etc/shells"
+        printf '%s\n' "$fish_path" | run_root tee -a /etc/shells >/dev/null
     fi
 }
 
-# --- Help Function ---
-show_help() {
-    cat << EOF
-Usage: bash install.sh [OPTIONS]
+offer_change_shell() {
+    fish_path=$(command -v fish)
 
-Universal Fish Shell Installer
+    if [ "$(id -u)" -eq 0 ]; then
+        warn "Running as root; skipping default shell change."
+        return 0
+    fi
+
+    if [ "$(basename "${SHELL:-}")" = "fish" ]; then
+        info "Default shell is already Fish."
+        return 0
+    fi
+
+    if [ "$NON_INTERACTIVE" -eq 1 ] || ! command -v chsh >/dev/null 2>&1; then
+        info "To set Fish as your default shell, run: chsh -s $fish_path"
+        return 0
+    fi
+
+    if prompt_yes_no "Change your default shell to Fish? (y/N) "; then
+        if chsh -s "$fish_path"; then
+            info "Default shell changed to Fish. Log out and back in for it to take effect."
+        else
+            warn "Could not change default shell automatically. Run: chsh -s $fish_path"
+        fi
+    else
+        info "Default shell unchanged. To change it later, run: chsh -s $fish_path"
+    fi
+}
+
+# --- CLI Usage ---
+show_help() {
+    cat <<'EOF'
+Usage: sh install.sh [OPTIONS]
+
+Universal Fish Shell Installer (https://init.fish)
 
 OPTIONS:
-    -y, --yes           Non-interactive mode. Automatically installs Fish shell
-                        without prompts. Skips shell change prompt.
-    -h, --help          Show this help message
-
-INTERACTIVE MODE (default):
-    Without flags, the script will show a menu with options:
-    1. Install Fish - Install and configure Fish shell
-    2. Install plugins + extras - Install Fisher, Tide, fzf (interactive only)
+    -y, --yes     Non-interactive mode (skips default shell change prompt)
+    -h, --help    Show this help message
 
 EXAMPLES:
-    # Interactive installation
-    bash install.sh
-
-    # Non-interactive installation (for CI/CD, Docker, automation)
-    bash install.sh -y
-
-    # Remote non-interactive installation
-    curl -fsSL https://init.fish | bash -s -- -y
-
-For more information, visit: https://init.fish
+    curl -fsSL https://init.fish | sh
+    curl -fsSL https://init.fish | sh -s -- -y
 EOF
 }
 
-# --- Main Installation Flow ---
+# --- Main ---
 main() {
-    # Parse command-line arguments
+    NON_INTERACTIVE=0
     for arg in "$@"; do
         case "$arg" in
             -y|--yes)
@@ -417,65 +378,18 @@ main() {
                 exit 0
                 ;;
             *)
-                err "Unknown option: $arg. Use -h for help."
+                err "Unknown option: $arg (use -h for help)"
                 ;;
         esac
     done
 
-    echo ""
-    log 1 "🌊 init.fish"
-    echo ""
+    detect_platform
+    install_fish
+    setup_fish_config
+    add_fish_to_shells
+    offer_change_shell
 
-    if [ "$NON_INTERACTIVE" -eq 1 ]; then
-        info "Running in non-interactive mode (-y flag)"
-        choice="1"
-    else
-        echo "Please choose an option:"
-        echo "1. Install Fish shell"
-        echo "2. Install plugins"
-        if ! read_user_input choice "Enter your choice [1-2]: "; then
-            err "Unable to read interactive input. Re-run with '-y' for non-interactive mode."
-        fi
-        echo ""
-    fi
-
-    run_preflight_checks
-    detect_os
-
-    case "$choice" in
-        1)
-            # Check if Fish is already installed
-            if check_fish_installed; then
-                info "Skipping Fish installation"
-            else
-                install_fish
-            fi
-
-            setup_fish_config # Setup Fish config
-            add_fish_to_shells # Add Fish to /etc/shells
-            offer_change_shell
-
-            echo ""
-            log 0 "$DIVIDER"
-            echo ""
-            log 1 "Installation complete!"
-            log 3 "⁃ Documentation: https://fishshell.com/docs/current/"
-            echo ""
-            log 1 "Happy Fishing! 🎣"
-            echo ""
-            log 0 "$DIVIDER"
-            echo ""
-            ;;
-        2)
-            if source_extras_script; then
-                # extras.sh was sourced, run the interactive installer
-                install_extras || true  # Don't fail if user skips extras
-            fi
-            ;;
-        *)
-            err "Invalid choice. Please run the script again and select a number between 1 and 2."
-            ;;
-    esac
+    info "Installation complete! Docs: https://fishshell.com/docs/current/"
 }
 
 main "$@"

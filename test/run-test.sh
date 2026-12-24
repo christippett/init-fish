@@ -57,7 +57,7 @@ run_test() {
 print_header "Phase 1: Installing Fish Shell"
 
 echo "Running installer with -y flag (non-interactive)..."
-if bash install.sh -y; then
+if sh install.sh -y; then
     print_pass "Fish installer completed successfully"
 else
     print_fail "Fish installer failed"
@@ -91,10 +91,9 @@ run_test "Fish shell launches successfully" "fish -c 'echo test'"
 
 print_header "Phase 2: Installing Extras (Fisher, Tide, fzf)"
 
-echo "Running installer (option 2: Install Extras - interactive)..."
+echo "Running extras installer standalone..."
 # Note: Using 'c' to continue with default selections in extras menu
-# The -y flag does not support extras installation (interactive only)
-if printf "2\nc\n" | bash install.sh; then
+if printf "c\n" | bash extras.sh; then
     print_pass "Extras installer completed successfully"
 else
     print_fail "Extras installer failed"
