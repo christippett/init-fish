@@ -5,8 +5,8 @@ extras including [Fisher](https://github.com/jorgebucaran/fisher), [Tide](https:
 
 ## Usage
 
-```bash
-curl -fsSL https://init.fish | bash
+```sh
+curl -fsSL init.fish | sh
 ```
 
 
@@ -40,8 +40,8 @@ curl -fsSL https://init.fish | bash
 
 Use `-y`/`--yes` for automated installations:
 
-```bash
-curl -fsSL init.fish | bash -s -- -y
+```sh
+curl -fsSL init.fish | sh -s -- -y
 ```
 
 
@@ -49,6 +49,6 @@ curl -fsSL init.fish | bash -s -- -y
 
 View all available options:
 
-```bash
-curl -fsSL init.fish | bash -s -- --help
+```sh
+curl -fsSL init.fish | sh -s -- --help
 ```
