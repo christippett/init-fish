@@ -1,0 +1,13 @@
+[tasks.test]
+description = "Test the installer in Docker across Linux distributions"
+run = [
+  "docker build -t fish-installer-test -f test/Dockerfile .",
+  "docker run --rm fish-installer-test",
+  "docker build -t fish-installer-test-ubuntu -f test/Dockerfile.ubuntu .",
+  "docker run --rm fish-installer-test-ubuntu",
+  "docker build -t fish-installer-test-fedora -f test/Dockerfile.fedora .",
+  "docker run --rm fish-installer-test-fedora",
+  "docker build -t fish-installer-test-alpine -f test/Dockerfile.alpine .",
+  "docker run --rm fish-installer-test-alpine",
+]
+quiet = true

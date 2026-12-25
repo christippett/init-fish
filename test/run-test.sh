@@ -28,12 +28,12 @@ print_test() {
 
 print_pass() {
     echo -e "${GREEN}✓ PASS:${NC} $1"
-    ((TESTS_PASSED++))
+    ((TESTS_PASSED += 1))
 }
 
 print_fail() {
     echo -e "${RED}✗ FAIL:${NC} $1"
-    ((TESTS_FAILED++))
+    ((TESTS_FAILED += 1))
 }
 
 run_test() {
@@ -116,10 +116,8 @@ run_test "fzf binary is installed" "command -v fzf"
 # We check if the plugin is available by checking for fzf_key_bindings or similar
 if fish -c "functions -q fzf_key_bindings" || fish -c "functions -q fzf_configure_bindings"; then
     print_pass "fzf fish plugin is installed"
-    ((TESTS_PASSED++))
 else
     print_fail "fzf fish plugin is installed"
-    ((TESTS_FAILED++))
 fi
 
 # ==============================================================================

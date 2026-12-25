@@ -1,0 +1,13 @@
+FROM alpine:latest
+
+RUN apk add --no-cache bash ca-certificates curl git sudo unzip wget
+RUN adduser -D testuser && \
+    echo 'testuser ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+
+WORKDIR /home/testuser/init-fish
+
+COPY --chown=testuser:testuser install.sh extras.sh test/run-test.sh ./
+RUN chmod +x *.sh
+
+USER testuser
+CMD ["./run-test.sh"]

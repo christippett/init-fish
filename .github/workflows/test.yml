@@ -1,0 +1,34 @@
+name: Test Fish Installer
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on ${{ matrix.distribution }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distribution: Debian
+            dockerfile: test/Dockerfile
+          - distribution: Ubuntu
+            dockerfile: test/Dockerfile.ubuntu
+          - distribution: Fedora
+            dockerfile: test/Dockerfile.fedora
+          - distribution: Alpine
+            dockerfile: test/Dockerfile.alpine
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build test image
+        run: docker build -t fish-installer-test -f "${{ matrix.dockerfile }}" .
+
+      - name: Run installer tests
+        run: docker run --rm fish-installer-test

@@ -1,11 +1,11 @@
 # Fish Installer Test Environment
 
-This directory contains a Docker-based test environment for the fish shell installation scripts. It provides an automated way to verify that the installer works correctly in a fresh Debian environment.
+This directory contains Docker-based test environments for the fish shell installation scripts. They verify the installer in fresh Debian, Ubuntu, Fedora, and Alpine environments.
 
 ## Purpose
 
-The test environment:
-- Validates fish shell installation in a clean Debian environment
+The test environments:
+- Validate fish shell installation in clean Debian, Ubuntu, Fedora, and Alpine environments
 - Tests both basic fish installation and extras (Fisher, Tide, fzf)
 - Provides reproducible testing without requiring manual VM setup
 - Helps catch installation issues before they affect users
@@ -19,17 +19,20 @@ The test environment:
 
 ### Run All Tests (Automated)
 
-From the repository root:
+From the repository root, run every supported test image with mise:
 
 ```bash
-# Build the test image
-docker build -t fish-installer-test -f test/Dockerfile .
+mise run test
+```
 
-# Run all tests
+To run only the Debian test image:
+
+```bash
+docker build -t fish-installer-test -f test/Dockerfile .
 docker run --rm fish-installer-test
 ```
 
-Expected output: All tests should pass with green checkmarks (✓).
+Expected output: All tests should pass with green checkmarks (✓) on each distribution.
 
 ### Interactive Testing
 
@@ -77,7 +80,7 @@ fish --version
 
 ### Test 2: Full Installation (Fish + Extras)
 
-This is what the automated test does:
+This is what each distribution's automated test does:
 
 ```bash
 docker run --rm fish-installer-test
@@ -117,8 +120,11 @@ fish -c "fisher list"  # Check installed plugins
 
 ## Test Environment Details
 
-### Base Image
-- `debian:bookworm-slim` (Debian 12 stable)
+### Base Images
+- Debian: `debian:bookworm-slim`
+- Ubuntu: `ubuntu:22.04`
+- Fedora: `fedora:latest`
+- Alpine: `alpine:latest`
 
 ### Pre-installed Dependencies
 - `curl` and `wget` (download tools)
@@ -259,8 +265,8 @@ TEST: Fish binary is installed
 Test Summary
 ========================================
 
-Total Tests: 10
-Passed: 10
+Total Tests: 12
+Passed: 12
 Failed: 0
 
 ========================================
@@ -288,24 +294,10 @@ Debug by running the container interactively to investigate the failure.
 
 ### GitHub Actions Example
 
-Create `.github/workflows/test.yml`:
+The repository workflow at `.github/workflows/test.yml` runs the Docker tests for all four distributions on pushes and pull requests. To run the same matrix locally, use:
 
-```yaml
-name: Test Fish Installer
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Build test image
-        run: docker build -t fish-installer-test -f test/Dockerfile .
-      
-      - name: Run tests
-        run: docker run --rm fish-installer-test
+```bash
+mise run test
 ```
 
 ## Performance Notes
@@ -316,11 +308,10 @@ jobs:
 
 ## Contributing
 
-When modifying the installer scripts, always run the tests to ensure nothing breaks:
+When modifying the installer scripts, run the tests across all distributions:
 
 ```bash
-docker build -t fish-installer-test -f test/Dockerfile .
-docker run --rm fish-installer-test
+mise run test
 ```
 
 Consider adding new test cases for new features or installation options.
