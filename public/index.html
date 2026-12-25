@@ -94,6 +94,60 @@
         color: #fff;
         font-weight: 600;
       }
+      s {
+        margin-top: -0.45em;
+        margin-left: -0.45em;
+        font-size: 0.9em;
+        transform: rotate(-15deg);
+        position: absolute;
+        display: inline-block;
+        text-decoration: none;
+        margin-right: -0.5em;
+        z-index: -1;
+        opacity: 0.5;
+        filter: blur(0.1em);
+
+        &::before,
+        &::after {
+          content: "";
+          position: absolute;
+          left: -0.08em;
+          right: -0.08em;
+          top: 50%;
+          height: 0.08em;
+          background: currentColor;
+          border-radius: 999px;
+          transform-origin: center;
+          pointer-events: none;
+        }
+
+        &::before {
+          transform: translateY(-50%) rotate(25deg);
+        }
+
+        &::after {
+          transform: translateY(-50%) rotate(-25deg);
+        }
+      }
+      a {
+        color: #e0f2fe;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(224, 242, 254, 0.35);
+        padding-bottom: 1px;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease;
+        a:hover,
+        a:focus-visible {
+          color: #fff;
+          border-color: #fff;
+          outline: none;
+        }
+      }
+
+      .correction {
+        position: relative;
+      }
 
       /* Deep ocean & sunlight parallax backdrop layers */
       #ocean-depth {
@@ -426,7 +480,7 @@
         justify-content: center;
         padding: calc(env(safe-area-inset-top) + 6.25rem)
           max(1.25rem, env(safe-area-inset-right))
-          calc(env(safe-area-inset-bottom) + 4rem)
+          calc(env(safe-area-inset-bottom) + 10rem)
           max(1.25rem, env(safe-area-inset-left));
         user-select: text;
         -webkit-user-select: text;
@@ -437,21 +491,27 @@
           flex-direction: column;
           gap: 2.5rem;
         }
-        .about-intro {
+        aside, header {
           text-align: center;
           max-width: 42rem;
           margin: 0 auto;
+        }
+        header {
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 1rem;
         }
-        .about-lead {
+        p, aside {
           margin: 0;
           font-size: clamp(1rem, 0.94rem + 0.35vw, 1.15rem);
           line-height: 1.68;
           color: rgba(240, 249, 255, 0.92);
           text-wrap: pretty;
+        }
+        aside {
+          font-size: 0.88em;
+          color: rgba(224, 242, 254, 0.88);
         }
       }
 
@@ -729,22 +789,6 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 1.25rem;
-      }
-
-      .about-links a {
-        color: #e0f2fe;
-        text-decoration: none;
-        border-bottom: 1px solid rgba(224, 242, 254, 0.35);
-        padding-bottom: 1px;
-        transition:
-          color 0.15s ease,
-          border-color 0.15s ease;
-        a:hover,
-        a:focus-visible {
-          color: #fff;
-          border-color: #fff;
-          outline: none;
-        }
       }
 
       @media (max-width: 480px) {
@@ -1838,7 +1882,7 @@
         <div class="about-inner">
           <header class="about-intro">
             <span class="eyebrow">About init.fish</span>
-            <h2 id="about-heading">One command. Any machine. Go Fish.</h2>
+            <h2 id="about-heading">One command. <span class="correction"><s>All</s>Most</span> distros. The latest Fish.</h2>
             <p class="about-lead">
               <strong>init.fish</strong> is a universal POSIX
               <code>sh</code> installer for Fish shell. Pipe it straight into
@@ -1846,11 +1890,8 @@
               manager, and installs or upgrades Fish 4.x.
             </p>
             <p class="about-lead">
-              Setting up a fresh laptop, container, or VPS shouldn't mean
-              looking up which PPA, signing key, or package flag a distro needs
-              today—then remembering to update <code>/etc/shells</code> and run
-              <code>chsh</code>. One simple <code>curl</code> to <strong>init.fish</strong>
-              is all you need to remember.
+              No casting about for the right PPA, tackling signing keys or dredging up obsolete advice on how to change your shell.
+              Just a simple <code>curl</code> to <strong>init.fish</strong> and you're done.
             </p>
           </header>
 
@@ -1968,6 +2009,14 @@
           </div>
 
           <footer class="about-footer">
+            <aside>
+              This exists mostly because I wanted a quick and easy way to install the latest version of Fish on Debian.
+              I have no affiliation with the official Fish shell project. You should also know that blindly executing shell commands
+              you find on the internet is generally a bad idea, even if they have an adorable animated fish that does somersaults when you
+              scroll the page. I strongly encourage you to
+              <a href="https://github.com/christippett/init-fish/blob/main/install.sh" target="_blank">review the content of the script</a>
+              before running it. Better yet, get your favourite LLM to review it for you.
+            </aside>
             <nav class="about-links" aria-label="Project links">
               <a
                 href="https://github.com/christippett/init-fish/blob/main/install.sh"
