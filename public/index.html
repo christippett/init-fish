@@ -14,6 +14,22 @@
         box-sizing: border-box;
       }
 
+      :root {
+        --border: rgba(37, 57, 64, 0.4);
+        --brew: #FBB041;
+        --ubuntu: #DD3D24;
+        --debian: #DB004E;
+        --pacman: #1893D1;
+        --dnf: #52A2DA;
+        --zypper: #73BA24;
+        --port: #0362E4;
+        --yum: #A14F8C;
+        --apk: #0D597F;
+
+        --code-text: #e0f2fe;
+        --body-text: #f8fafc;
+      }
+
       html {
         scroll-behavior: smooth;
         background-color: #082f49;
@@ -26,14 +42,57 @@
           #38bdf8 0%,
           #0284c7 100%
         );
-        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-        color: #f8fafc;
+        font-family:
+          "Albert Sans",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        color: var(--body-text);
         overflow-x: clip;
         margin: 0;
         -webkit-tap-highlight-color: transparent;
         min-height: 100vh;
         min-height: 100dvh;
         position: relative;
+      }
+      :is(h1, h2, h3, h4, h5) {
+        font-family: "Capriola", sans-serif;
+        color: #fff;
+        margin: 0;
+        font-weight: 400;
+      }
+
+      h2 {
+        font-size: clamp(1.85rem, 1.35rem + 2.2vw, 3rem);
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+        text-shadow: 0 4px 20px rgba(8, 47, 73, 0.25);
+      }
+      h3 {
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+      }
+      h4 {
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+      }
+      code {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        background: rgba(8, 47, 73, 0.36);
+        border: 1px solid var(--border);
+        padding: 0.1em 0.42em;
+        border-radius: 0.375rem;
+        color: var(--code-text);
+        margin: 0 0.1em;
+        box-shadow: inset 1px 1px 3px var(--border);
+      }
+      strong {
+        color: #fff;
+        font-weight: 600;
       }
 
       /* Deep ocean & sunlight parallax backdrop layers */
@@ -101,17 +160,16 @@
         background: rgba(255, 255, 255, 0.1);
         clip-path: polygon(100% 0, 0 0, 100% 100%);
         transition: background-color 0.2s ease-in-out;
-      }
 
-      #github:hover {
-        background: rgba(255, 255, 255, 0.2);
-      }
-
-      #github img {
-        display: block;
-        width: 26%;
-        height: 26%;
-        margin: 0.875rem;
+        &:hover {
+          background: rgba(255, 255, 255, 0.2);
+        }
+        img {
+          display: block;
+          width: 26%;
+          height: 26%;
+          margin: 0.875rem;
+        }
       }
 
       /* Ambient Bubble Planes */
@@ -148,10 +206,8 @@
         pointer-events: none;
         opacity: 0;
         background: linear-gradient(
-          180deg,
-          rgba(3, 105, 161, 0.88) 0%,
-          rgba(7, 89, 133, 0.72) 76%,
-          rgba(7, 89, 133, 0) 100%
+          rgba(3, 105, 161, 0.88) 25%,
+          rgba(7, 89, 133, 0)
         );
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
@@ -212,13 +268,12 @@
         transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         pointer-events: auto;
         cursor: pointer;
-      }
-
-      #fish-container > svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-        filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
+        > svg {
+          display: block;
+          width: 100%;
+          height: 100%;
+          filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
+        }
       }
 
       .pupil,
@@ -250,10 +305,9 @@
           0 20px 25px -5px rgba(0, 0, 0, 0.12),
           0 8px 10px -6px rgba(0, 0, 0, 0.1);
         transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .command-box:hover {
-        background: rgba(255, 255, 255, 0.26);
+        &:hover {
+          background: rgba(255, 255, 255, 0.26);
+        }
       }
 
       #copy-input {
@@ -261,21 +315,20 @@
         border: none;
         color: #fff;
         padding: 0.25rem 1rem 0.25rem 0.75rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.875rem;
         line-height: 1.25rem;
         font-weight: 500;
         cursor: pointer;
         white-space: nowrap;
-      }
-
-      #copy-input:focus {
-        outline: none;
-      }
-
-      #copy-input::selection {
-        background: rgba(0, 0, 0, 0.3);
-        color: #fff;
+        &:focus {
+          outline: none;
+        }
+        &::selection {
+          background: rgba(0, 0, 0, 0.3);
+          color: #fff;
+        }
       }
 
       #copy-btn {
@@ -291,17 +344,16 @@
         transition:
           color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
           background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-      }
+        &:hover {
+          color: #0369a1;
+          background: rgba(255, 255, 255, 0.9);
+        }
+        svg {
+          display: block;
+          width: 1rem;
+          height: 1rem;
+        }
 
-      #copy-btn:hover {
-        color: #0369a1;
-        background: rgba(255, 255, 255, 0.9);
-      }
-
-      #copy-btn svg {
-        display: block;
-        width: 1rem;
-        height: 1rem;
       }
 
       #copy-feedback {
@@ -346,18 +398,19 @@
         text-transform: uppercase;
         transition: color 0.2s ease;
         animation: nudge 2.6s ease-in-out infinite;
+        &:hover,
+        &:focus-visible {
+          color: #fff;
+          outline: none;
+        }
+
+        svg {
+          width: 1.125rem;
+          height: 1.125rem;
+        }
       }
 
-      #scroll-cue:hover,
-      #scroll-cue:focus-visible {
-        color: #fff;
-        outline: none;
-      }
 
-      #scroll-cue svg {
-        width: 1.125rem;
-        height: 1.125rem;
-      }
 
       /* Below-the-fold About Section */
       #about {
@@ -369,34 +422,39 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding:
-          calc(env(safe-area-inset-top) + 16.5rem)
+        padding: calc(env(safe-area-inset-top) + 16.5rem)
           max(1.25rem, env(safe-area-inset-right))
           calc(env(safe-area-inset-bottom) + 4rem)
           max(1.25rem, env(safe-area-inset-left));
         user-select: text;
         -webkit-user-select: text;
-      }
-
-      .about-inner {
-        width: 100%;
-        max-width: 56rem;
-        display: flex;
-        flex-direction: column;
-        gap: 2.5rem;
-      }
-
-      .about-intro {
-        text-align: center;
-        max-width: 42rem;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1rem;
+        .about-inner {
+          width: 100%;
+          max-width: 56rem;
+          display: flex;
+          flex-direction: column;
+          gap: 2.5rem;
+        }
+        .about-intro {
+          text-align: center;
+          max-width: 42rem;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+        }
+        .about-lead {
+          margin: 0;
+          font-size: clamp(1rem, 0.94rem + 0.35vw, 1.15rem);
+          line-height: 1.68;
+          color: rgba(240, 249, 255, 0.92);
+          text-wrap: pretty;
+        }
       }
 
       .eyebrow {
+        font-family: Capriola, sans-serif;
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
@@ -406,47 +464,10 @@
         border: 1px solid rgba(255, 255, 255, 0.24);
         color: #e0f2fe;
         font-size: 0.72rem;
-        font-weight: 600;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-      }
-
-      .about-intro h2 {
-        margin: 0;
-        font-size: clamp(1.85rem, 1.35rem + 2.2vw, 3rem);
-        font-weight: 700;
-        line-height: 1.12;
-        letter-spacing: -0.025em;
-        color: #fff;
-        text-wrap: balance;
-        text-shadow: 0 4px 20px rgba(8, 47, 73, 0.25);
-      }
-
-      .about-lead {
-        margin: 0;
-        font-size: clamp(1rem, 0.94rem + 0.35vw, 1.15rem);
-        line-height: 1.68;
-        color: rgba(240, 249, 255, 0.92);
-        text-wrap: pretty;
-      }
-
-      .about-lead strong {
-        color: #fff;
-        font-weight: 600;
-      }
-
-      .about-lead code,
-      .feature-card code,
-      .platforms-note code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.88em;
-        background: rgba(8, 47, 73, 0.36);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        padding: 0.1em 0.42em;
-        border-radius: 0.375rem;
-        color: #e0f2fe;
       }
 
       .glass-panel {
@@ -474,11 +495,17 @@
         transition:
           background-color 0.2s ease,
           border-color 0.2s ease;
-      }
-
-      .feature-card:hover {
-        background: rgba(255, 255, 255, 0.16);
-        border-color: rgba(255, 255, 255, 0.32);
+        &:hover {
+          background: rgba(255, 255, 255, 0.16);
+          border-color: rgba(255, 255, 255, 0.32);
+        }
+        p {
+          margin: 0;
+          font-size: 0.94rem;
+          line-height: 1.6;
+          color: rgba(224, 242, 254, 0.9);
+          text-wrap: pretty;
+        }
       }
 
       .feature-icon {
@@ -492,27 +519,10 @@
         border: 1px solid rgba(255, 255, 255, 0.24);
         color: #e0f2fe;
         margin-bottom: 0.2rem;
-      }
-
-      .feature-icon svg {
-        width: 1.15rem;
-        height: 1.15rem;
-      }
-
-      .feature-card h3 {
-        margin: 0;
-        font-size: 1.05rem;
-        font-weight: 650;
-        color: #fff;
-        letter-spacing: -0.01em;
-      }
-
-      .feature-card p {
-        margin: 0;
-        font-size: 0.94rem;
-        line-height: 1.6;
-        color: rgba(224, 242, 254, 0.9);
-        text-wrap: pretty;
+        svg {
+          width: 1.15rem;
+          height: 1.15rem;
+        }
       }
 
       .platforms-card {
@@ -530,47 +540,153 @@
         gap: 1rem;
       }
 
-      .platforms-label {
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: rgba(186, 230, 253, 0.95);
-        margin: 0;
-      }
-
       .pill-list {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.55rem;
         margin: 0;
         padding: 0;
         list-style: none;
-      }
+        li {
+          --pill: #0ea5e9;
+          --pill-2: var(--pill);
+          --pill-ink: #f8fafc;
+          --pill-ink-shadow: 0 1px 1px rgba(4, 24, 38, 0.42);
+          --pill-sheen: 0.52;
+          --pill-shade: rgba(0, 0, 0, 0.16);
 
-      .pill-list li {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: #fff;
-        padding: 0.28rem 0.65rem;
-        border-radius: 999px;
-        background: rgba(8, 47, 73, 0.34);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-      }
+          position: relative;
+          isolation: isolate;
+          font-family:
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 0.8rem;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+          line-height: 1;
+          color: var(--pill-ink);
+          text-shadow: var(--pill-ink-shadow);
+          padding: 0.4rem 0.82rem;
+          border-radius: 999px;
+          border: 1px solid
+            color-mix(in srgb, var(--pill) 50%, rgba(255, 255, 255, 0.4));
+          border-top-color: color-mix(
+            in srgb,
+            var(--pill) 22%,
+            rgba(255, 255, 255, 0.72)
+          );
+          border-bottom-color: color-mix(
+            in srgb,
+            var(--pill-2) 55%,
+            rgba(0, 0, 0, 0.42)
+          );
+          /* Translucent colored glass body with overhead light & bottom caustic */
+          background:
+            radial-gradient(
+              ellipse 68% 42% at 50% 100%,
+              color-mix(in srgb, var(--pill-2) 35%, rgba(255, 255, 255, 0.48))
+                0%,
+              transparent 74%
+            ),
+            linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.22) 0%,
+              rgba(255, 255, 255, 0.02) 44%,
+              var(--pill-shade) 84%,
+              rgba(255, 255, 255, 0.08) 100%
+            ),
+            linear-gradient(
+              115deg,
+              color-mix(in srgb, var(--pill) 78%, transparent) 0%,
+              color-mix(in srgb, var(--pill-2) 78%, transparent) 100%
+            );
+          box-shadow:
+            /* Crisp top rim catch-light */
+            inset 0 1px 1px rgba(255, 255, 255, 0.72),
+            /* Thin underside rim for glass thickness */
+            inset 0 -1px 1.5px
+              color-mix(in srgb, var(--pill-2) 42%, rgba(0, 0, 0, 0.42)),
+            /* Internal bottom caustic glow */
+            inset 0 -5px 8px -2px
+              color-mix(in srgb, var(--pill-2) 45%, rgba(255, 255, 255, 0.42)),
+            /* Gentle upper internal scatter */
+            inset 0 4px 7px -3px rgba(255, 255, 255, 0.26),
+            /* Side curvature highlights */
+            inset 1.5px 0 2.5px rgba(255, 255, 255, 0.2),
+            inset -1.5px 0 2.5px rgba(0, 0, 0, 0.12),
+            /* Grounded contact shadow */
+            0 1px 2px rgba(4, 24, 38, 0.42),
+            /* Tinted light cast through the glass onto the card beneath */
+            0 5px 12px -3px color-mix(in srgb, var(--pill) 52%, transparent),
+            /* Soft ambient drop shadow */
+            0 3px 8px -2px rgba(4, 24, 38, 0.28);
+          backdrop-filter: blur(6px) saturate(1.25);
+          -webkit-backdrop-filter: blur(6px) saturate(1.25);
+        }
 
-      .platforms-note code {
-        display: inline-block;
-        white-space: nowrap;
-        max-width: 100%;
-        overflow-x: auto;
-        vertical-align: middle;
+        /* Curved specular dome reflection across the upper surface */
+        li::before {
+          content: "";
+          position: absolute;
+          inset: 1.5px 5px auto 5px;
+          height: 42%;
+          z-index: -1;
+          border-radius: 999px 999px 55% 55% / 999px 999px 100% 100%;
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, var(--pill-sheen)) 0%,
+            rgba(255, 255, 255, calc(var(--pill-sheen) * 0.26)) 55%,
+            rgba(255, 255, 255, 0) 100%
+          );
+          pointer-events: none;
+        }
+
+        li[data-name="brew"] {
+          --pill: var(--brew);
+          --pill-ink: color-mix(in oklch, var(--brew) 18%, #140b00);
+          --pill-ink-shadow: 0 1px 0 rgba(255, 255, 255, 0.36);
+          --pill-shade: rgba(120, 62, 0, 0.14);
+          --pill-sheen: 0.6;
+        }
+        li[data-name="port"] {
+          --pill: var(--port);
+        }
+        li[data-name="apt"] {
+          --pill: var(--debian);
+          --pill-2: var(--ubuntu);
+        }
+        li[data-name="dnf"] {
+          --pill: var(--dnf);
+          --pill-ink: color-mix(in oklch, var(--dnf) 18%, #021220);
+          --pill-ink-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
+          --pill-shade: rgba(0, 32, 64, 0.1);
+          --pill-sheen: 0.56;
+        }
+        li[data-name="yum"] {
+          --pill: var(--yum);
+        }
+        li[data-name="pacman"] {
+          --pill: var(--pacman);
+          --pill-ink: color-mix(in oklch, var(--pacman) 16%, #02101a);
+          --pill-ink-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+          --pill-shade: rgba(0, 28, 52, 0.1);
+          --pill-sheen: 0.54;
+        }
+        li[data-name="apk"] {
+          --pill: var(--apk);
+        }
+        li[data-name="zypper"] {
+          --pill: var(--zypper);
+          --pill-ink: color-mix(in oklch, var(--zypper) 20%, #091c02);
+          --pill-ink-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
+          --pill-shade: rgba(18, 48, 0, 0.12);
+          --pill-sheen: 0.58;
+        }
       }
 
       .platforms-note {
         margin: 0;
         padding-top: 0.9rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        border-top: 1px solid var(--border);
         font-size: 0.88rem;
         line-height: 1.6;
         color: rgba(224, 242, 254, 0.88);
@@ -579,6 +695,13 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
+        code {
+          display: inline-block;
+          white-space: nowrap;
+          max-width: 100%;
+          overflow-x: auto;
+          vertical-align: middle;
+        }
       }
 
       .platforms-note-item {
@@ -592,7 +715,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         gap: 1rem;
         padding-top: 0.25rem;
         font-size: 0.85rem;
@@ -614,13 +737,12 @@
         transition:
           color 0.15s ease,
           border-color 0.15s ease;
-      }
-
-      .about-links a:hover,
-      .about-links a:focus-visible {
-        color: #fff;
-        border-color: #fff;
-        outline: none;
+        a:hover,
+        a:focus-visible {
+          color: #fff;
+          border-color: #fff;
+          outline: none;
+        }
       }
 
       @media (max-width: 480px) {
@@ -713,19 +835,18 @@
         min-height: 100vh;
         min-height: 100dvh;
         pointer-events: none;
-      }
-
-      #outro::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-          circle at 50% 48%,
-          rgba(56, 189, 248, 0.22) 0%,
-          rgba(2, 132, 199, 0.08) 42%,
-          transparent 72%
-        );
-        pointer-events: none;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(
+            circle at 50% 48%,
+            rgba(56, 189, 248, 0.22) 0%,
+            rgba(2, 132, 199, 0.08) 42%,
+            transparent 72%
+          );
+          pointer-events: none;
+        }
       }
 
       #top-cue {
@@ -742,18 +863,17 @@
         pointer-events: auto;
         transition: color 0.2s ease;
         animation: nudge-up 2.6s ease-in-out infinite;
+        &:hover,
+        &:focus-visible {
+          color: #fff;
+          outline: none;
+        }
+        svg {
+          width: 1.125rem;
+          height: 1.125rem;
+        }
       }
 
-      #top-cue:hover,
-      #top-cue:focus-visible {
-        color: #fff;
-        outline: none;
-      }
-
-      #top-cue svg {
-        width: 1.125rem;
-        height: 1.125rem;
-      }
 
       @keyframes nudge-up {
         0%,
@@ -767,126 +887,122 @@
 
       /* =========================================================
          Pure CSS Scroll-Driven Animations (No JS scroll observer)
+         Uses a single scroll(root block) timeline per element with
+         pure translate3d/scale/rotate values (no timeline-scope,
+         no mixed %/env() calc in keyframes) for Safari & Chromium.
          ========================================================= */
-      @supports (animation-timeline: view()) and (timeline-scope: --hero-tl) {
+      @supports (animation-timeline: scroll(root)) {
         @media (prefers-reduced-motion: no-preference) {
-          body {
-            timeline-scope: --hero-tl, --outro-tl;
-          }
-
-          #hero {
-            view-timeline: --hero-tl block;
-          }
-
           #outro {
             display: block;
-            view-timeline: --outro-tl block;
           }
 
           #dock-backdrop {
             display: block;
-            animation-name: dock-backdrop-in, dock-backdrop-out;
-            animation-duration: auto, auto;
-            animation-timing-function: linear, linear;
-            animation-fill-mode: both, forwards;
-            animation-timeline: --hero-tl, --outro-tl;
-            animation-range: exit 68% exit 112%, entry 42% entry 72%;
+            animation: dock-backdrop-mobile 1ms linear both;
+            animation-timeline: scroll(root block);
           }
 
           #ocean-depth {
-            animation: ocean-darken linear both;
-            animation-timeline: --hero-tl;
-            animation-range: exit 0% exit 95%;
+            animation: ocean-darken 1ms linear both;
+            animation-timeline: scroll(root block);
           }
 
           #surface-rays {
-            animation: rays-parallax linear both;
-            animation-timeline: --hero-tl;
-            animation-range: exit 0% exit 100%;
+            animation: rays-parallax 1ms linear both;
+            animation-timeline: scroll(root block);
           }
 
           #bubbles-far {
-            animation: bubbles-far-parallax linear both;
+            animation: bubbles-far-parallax 1ms linear both;
             animation-timeline: scroll(root block);
           }
 
           #bubbles-near {
-            animation: bubbles-near-parallax linear both;
+            animation: bubbles-near-parallax 1ms linear both;
             animation-timeline: scroll(root block);
           }
 
-          /* Mobile: fish shrinks & docks top-center, command bar tucks beneath,
-             then both return to original placement in the bottom #outro viewport */
+          /* Mobile: single scroll(root block) timeline for loop + dock + return */
           #fish-dock {
             position: fixed;
-            top: 0;
+            top: env(safe-area-inset-top);
             left: 50%;
+            width: min(16rem, 48dvh);
+            height: min(16rem, 48dvh);
+            margin-left: calc(min(16rem, 48dvh) / -2);
+            margin-top: calc(min(16rem, 48dvh) / -2);
+            transform-origin: center center;
             pointer-events: none;
-            animation-name: fish-dock-mobile, fish-return-mobile;
-            animation-duration: auto, auto;
-            animation-timing-function: linear, linear;
-            animation-fill-mode: both, forwards;
-            animation-timeline: --hero-tl, --outro-tl;
-            animation-range: exit 0% exit 112%, entry 40% entry 100%;
+            transform: translate3d(0, calc(50dvh - 2.5rem), 0) scale(1)
+              rotate(0deg);
+            animation: fish-dock-mobile 1ms linear both;
+            animation-timeline: scroll(root block);
           }
 
           #command-bar {
             position: fixed;
-            top: 0;
-            left: 50%;
-            animation-name: command-dock-mobile, command-return-mobile;
-            animation-duration: auto, auto;
-            animation-timing-function: linear, linear;
-            animation-fill-mode: both, forwards;
-            animation-timeline: --hero-tl, --outro-tl;
-            animation-range: exit 0% exit 112%, entry 40% entry 100%;
+            top: env(safe-area-inset-top);
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            margin-top: -1.5625rem;
+            transform-origin: center center;
+            pointer-events: none;
+            transform: translate3d(0, calc(50dvh + 6.75rem), 0) scale(1);
+            animation: command-dock-mobile 1ms linear both;
+            animation-timeline: scroll(root block);
+          }
+
+          #command-bar > .command-box {
+            pointer-events: auto;
           }
 
           #scroll-cue {
-            animation: scroll-cue-out linear both;
-            animation-timeline: --hero-tl;
-            animation-range: exit 0% exit 18%;
+            animation: scroll-cue-out 1ms linear both;
+            animation-timeline: scroll(root block);
           }
 
           /* Staggered reveal + parallax lift for About section */
           .about-intro {
-            animation: reveal-lift linear both;
+            animation: reveal-lift 1ms linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 28%;
           }
 
           .feature-card:nth-child(1) {
-            animation: reveal-lift linear both;
+            animation: reveal-lift 1ms linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 26%;
           }
 
           .feature-card:nth-child(2) {
-            animation: reveal-lift linear both;
+            animation: reveal-lift 1ms linear both;
             animation-timeline: view();
             animation-range: entry 6% cover 32%;
           }
 
           .feature-card:nth-child(3) {
-            animation: reveal-lift linear both;
+            animation: reveal-lift 1ms linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 26%;
           }
 
           .feature-card:nth-child(4) {
-            animation: reveal-lift linear both;
+            animation: reveal-lift 1ms linear both;
             animation-timeline: view();
             animation-range: entry 6% cover 32%;
           }
 
           .platforms-card {
-            animation: reveal-lift linear both;
+            animation: reveal-lift 1ms linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 24%;
           }
 
           .about-footer {
-            animation: reveal-soft linear both;
+            animation: reveal-soft 1ms linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 18%;
           }
@@ -894,32 +1010,45 @@
           /* Desktop: fish glides up-left & resizes beside command bar,
              then both return to original placement in the bottom #outro viewport */
           @media (min-width: 768px) {
+            #dock-backdrop {
+              animation-name: dock-backdrop-desktop;
+            }
+
             #fish-dock {
-              animation-name: fish-dock-desktop, fish-return-desktop;
+              width: min(24rem, 56dvh);
+              height: min(24rem, 56dvh);
+              margin-left: calc(min(24rem, 56dvh) / -2);
+              margin-top: calc(min(24rem, 56dvh) / -2);
+              transform: translate3d(0, calc(50dvh - 3.25rem), 0) scale(1)
+                rotate(0deg);
+              animation-name: fish-dock-desktop;
             }
 
             #command-bar {
-              animation-name: command-dock-desktop, command-return-desktop;
+              transform: translate3d(0, calc(50dvh + 9.75rem), 0) scale(1);
+              animation-name: command-dock-desktop;
             }
           }
         }
       }
 
       @keyframes ocean-darken {
-        from {
+        0% {
           opacity: 0;
         }
-        to {
+        37%,
+        100% {
           opacity: 1;
         }
       }
 
       @keyframes rays-parallax {
-        from {
+        0% {
           transform: translateY(0) scale(1);
           opacity: 0.48;
         }
-        to {
+        37%,
+        100% {
           transform: translateY(-20vh) scale(1.08);
           opacity: 0.1;
         }
@@ -943,343 +1072,256 @@
         }
       }
 
-      @keyframes dock-backdrop-in {
-        from {
+      @keyframes dock-backdrop-mobile {
+        0%,
+        22.5% {
           opacity: 0;
         }
-        to {
+        33%,
+        82% {
           opacity: 1;
+        }
+        92%,
+        100% {
+          opacity: 0;
         }
       }
 
-      @keyframes dock-backdrop-out {
-        from {
+      @keyframes dock-backdrop-desktop {
+        0%,
+        28.5% {
+          opacity: 0;
+        }
+        42%,
+        77% {
           opacity: 1;
         }
-        to {
+        90%,
+        100% {
           opacity: 0;
         }
       }
 
       @keyframes scroll-cue-out {
-        from {
+        0% {
           opacity: 0.78;
           transform: translateX(-50%) translateY(0);
         }
-        to {
+        7%,
+        100% {
           opacity: 0;
           transform: translateX(-50%) translateY(18px);
           pointer-events: none;
         }
       }
 
-      /* Lateral swim-left entry, then double rollercoaster loop-de-loop:
-         nose leads tangent around two circles (← _O_ _o_), dipping smaller at
-         each apex for depth and growing back on the follow-through, finishing
-         right in the top dock at 720deg. */
+      /* Single-timeline keyframes mapped onto scroll(root block):
+         Mobile:  0–33% swim left + double loop + dock, 33–82% hold, 82–100% return
+         Desktop: 0–42% swim left + double loop + dock, 42–77% hold, 77–100% return */
       @keyframes fish-dock-mobile {
         0% {
-          transform: translate(-50%, calc(50dvh - 50% - 2.5rem)) scale(1)
+          transform: translate3d(0, calc(50dvh - 2.5rem), 0) scale(1)
             rotate(0deg);
         }
-        /* Lateral swim left at hero height straight into Loop 1 */
-        10% {
-          transform: translate(
-              calc(-50% - 1.5rem),
-              calc(50dvh - 50% - 2.5rem)
-            )
-            scale(0.87) rotate(0deg);
+        /* Lateral swim left straight into Loop 1 */
+        3.3% {
+          transform: translate3d(-1.5rem, calc(50dvh - 2.5rem), 0) scale(0.87)
+            rotate(0deg);
         }
         /* Loop 1 (0deg -> 360deg) */
-        15.6% {
-          transform: translate(
-              calc(-50% - 4.14rem),
-              calc(46.5dvh - 50% - 2.81rem)
-            )
+        5.15% {
+          transform: translate3d(-4.14rem, calc(46.5dvh - 2.81rem), 0)
             scale(0.78) rotate(45deg);
         }
-        21.2% {
-          transform: translate(
-              calc(-50% - 5.12rem),
-              calc(43dvh - 50% - 4.65rem)
-            )
-            scale(0.63) rotate(90deg);
+        7% {
+          transform: translate3d(-5.12rem, calc(43dvh - 4.65rem), 0) scale(0.63)
+            rotate(90deg);
         }
-        26.9% {
-          transform: translate(
-              calc(-50% - 3.77rem),
-              calc(39.5dvh - 50% - 6.49rem)
-            )
+        8.88% {
+          transform: translate3d(-3.77rem, calc(39.5dvh - 6.49rem), 0)
             scale(0.5) rotate(135deg);
         }
-        32.5% {
-          transform: translate(
-              calc(-50% - 0.75rem),
-              calc(36dvh - 50% - 6.8rem)
-            )
-            scale(0.44) rotate(180deg);
+        10.72% {
+          transform: translate3d(-0.75rem, calc(36dvh - 6.8rem), 0) scale(0.44)
+            rotate(180deg);
         }
-        38.1% {
-          transform: translate(
-              calc(-50% + 2.27rem),
-              calc(32.5dvh - 50% - 4.94rem)
-            )
+        12.57% {
+          transform: translate3d(2.27rem, calc(32.5dvh - 4.94rem), 0)
             scale(0.52) rotate(225deg);
         }
-        43.8% {
-          transform: translate(
-              calc(-50% + 3.62rem),
-              calc(29dvh - 50% - 1.55rem)
-            )
-            scale(0.64) rotate(270deg);
+        14.45% {
+          transform: translate3d(3.62rem, calc(29dvh - 1.55rem), 0) scale(0.64)
+            rotate(270deg);
         }
-        49.4% {
-          transform: translate(
-              calc(-50% + 2.64rem),
-              calc(25.5dvh - 50% + 1.84rem)
-            )
+        16.3% {
+          transform: translate3d(2.64rem, calc(25.5dvh + 1.84rem), 0)
             scale(0.64) rotate(315deg);
         }
-        55% {
-          transform: translate(-50%, calc(22dvh - 50% + 3.7rem)) scale(0.53)
+        18.15% {
+          transform: translate3d(0, calc(22dvh + 3.7rem), 0) scale(0.53)
             rotate(360deg);
         }
         /* Loop 2 (360deg -> 720deg), spiraling directly into the top dock */
-        60.6% {
-          transform: translate(calc(-50% - 2.17rem), calc(13.51rem - 50%))
-            scale(0.47) rotate(405deg);
+        20% {
+          transform: translate3d(-2.17rem, 13.51rem, 0) scale(0.47)
+            rotate(405deg);
         }
-        66.2% {
-          transform: translate(calc(-50% - 2.97rem), calc(10.37rem - 50%))
-            scale(0.38) rotate(450deg);
+        21.85% {
+          transform: translate3d(-2.97rem, 10.37rem, 0) scale(0.38)
+            rotate(450deg);
         }
-        71.9% {
-          transform: translate(calc(-50% - 1.98rem), calc(7.34rem - 50%))
-            scale(0.3) rotate(495deg);
+        23.73% {
+          transform: translate3d(-1.98rem, 7.34rem, 0) scale(0.3) rotate(495deg);
         }
-        77.5% {
-          transform: translate(-50%, calc(5.58rem - 50%)) scale(0.26)
-            rotate(540deg);
+        25.58% {
+          transform: translate3d(0, 5.58rem, 0) scale(0.26) rotate(540deg);
         }
-        83.1% {
-          transform: translate(calc(-50% + 1.59rem), calc(5.18rem - 50%))
-            scale(0.29) rotate(585deg);
+        27.42% {
+          transform: translate3d(1.59rem, 5.18rem, 0) scale(0.29) rotate(585deg);
         }
-        88.8% {
-          transform: translate(calc(-50% + 1.83rem), calc(5.22rem - 50%))
-            scale(0.34) rotate(630deg);
+        29.3% {
+          transform: translate3d(1.83rem, 5.22rem, 0) scale(0.34) rotate(630deg);
         }
-        94.4% {
-          transform: translate(calc(-50% + 0.89rem), calc(4.53rem - 50%))
-            scale(0.33) rotate(675deg);
+        31.15% {
+          transform: translate3d(0.89rem, 4.53rem, 0) scale(0.33) rotate(675deg);
         }
+        33% {
+          transform: translate3d(0, 2.4rem, 0) scale(0.26) rotate(720deg);
+        }
+        /* Hold in top dock while reading #about */
+        82% {
+          transform: translate3d(0, 2.4rem, 0) scale(0.26) rotate(720deg);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+        }
+        /* Return to original hero placement in bottom #outro viewport */
         100% {
-          transform: translate(
-              -50%,
-              calc(env(safe-area-inset-top) + 2.4rem - 50%)
-            )
-            scale(0.26) rotate(720deg);
+          transform: translate3d(0, calc(50dvh - 2.5rem), 0) scale(1)
+            rotate(720deg);
         }
       }
 
       @keyframes command-dock-mobile {
         0% {
-          transform: translate(-50%, calc(50dvh - 50% + 6.75rem)) scale(1);
+          transform: translate3d(0, calc(50dvh + 6.75rem), 0) scale(1);
         }
-        76% {
-          transform: translate(-50%, calc(43.6dvh - 50%)) scale(0.95);
+        25.1% {
+          transform: translate3d(0, 43.6dvh, 0) scale(0.95);
+        }
+        33% {
+          transform: translate3d(0, 5.8rem, 0) scale(0.9);
+        }
+        82% {
+          transform: translate3d(0, 5.8rem, 0) scale(0.9);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
         }
         100% {
-          transform: translate(
-              -50%,
-              calc(env(safe-area-inset-top) + 5.8rem - 50%)
-            )
-            scale(0.9);
+          transform: translate3d(0, calc(50dvh + 6.75rem), 0) scale(1);
         }
       }
 
       @keyframes fish-dock-desktop {
         0% {
-          transform: translate(-50%, calc(50dvh - 50% - 3.25rem)) scale(1)
+          transform: translate3d(0, calc(50dvh - 3.25rem), 0) scale(1)
             rotate(0deg);
         }
-        /* Lateral swim left at hero height straight into Loop 1 */
-        10% {
-          transform: translate(
-              calc(-50% - 3.2rem),
-              calc(50dvh - 50% - 3.25rem)
-            )
-            scale(0.86) rotate(0deg);
+        /* Lateral swim left straight into Loop 1 */
+        4.2% {
+          transform: translate3d(-3.2rem, calc(50dvh - 3.25rem), 0) scale(0.86)
+            rotate(0deg);
         }
         /* Loop 1 (0deg -> 360deg) */
-        15.6% {
-          transform: translate(
-              calc(-50% - 7.56rem),
-              calc(46.6dvh - 50% - 3.65rem)
-            )
+        6.55% {
+          transform: translate3d(-7.56rem, calc(46.6dvh - 3.65rem), 0)
             scale(0.76) rotate(45deg);
         }
-        21.2% {
-          transform: translate(
-              calc(-50% - 9.68rem),
-              calc(43.2dvh - 50% - 6.04rem)
-            )
+        8.9% {
+          transform: translate3d(-9.68rem, calc(43.2dvh - 6.04rem), 0)
             scale(0.62) rotate(90deg);
         }
-        26.9% {
-          transform: translate(
-              calc(-50% - 8.63rem),
-              calc(39.8dvh - 50% - 8.43rem)
-            )
+        11.3% {
+          transform: translate3d(-8.63rem, calc(39.8dvh - 8.43rem), 0)
             scale(0.49) rotate(135deg);
         }
-        32.5% {
-          transform: translate(
-              calc(-50% - 5.35rem),
-              calc(36.4dvh - 50% - 8.82rem)
-            )
+        13.65% {
+          transform: translate3d(-5.35rem, calc(36.4dvh - 8.82rem), 0)
             scale(0.42) rotate(180deg);
         }
-        38.1% {
-          transform: translate(
-              calc(-50% - 2.07rem),
-              calc(33dvh - 50% - 6.41rem)
-            )
-            scale(0.5) rotate(225deg);
+        16% {
+          transform: translate3d(-2.07rem, calc(33dvh - 6.41rem), 0) scale(0.5)
+            rotate(225deg);
         }
-        43.8% {
-          transform: translate(
-              calc(-50% - 1.02rem),
-              calc(29.6dvh - 50% - 2.01rem)
-            )
+        18.4% {
+          transform: translate3d(-1.02rem, calc(29.6dvh - 2.01rem), 0)
             scale(0.61) rotate(270deg);
         }
-        49.4% {
-          transform: translate(
-              calc(-50% - 3.14rem),
-              calc(26.2dvh - 50% + 2.39rem)
-            )
+        20.75% {
+          transform: translate3d(-3.14rem, calc(26.2dvh + 2.39rem), 0)
             scale(0.61) rotate(315deg);
         }
-        55% {
-          transform: translate(
-              calc(-50% - 7.5rem),
-              calc(22.8dvh - 50% + 4.8rem)
-            )
-            scale(0.5) rotate(360deg);
+        23.1% {
+          transform: translate3d(-7.5rem, calc(22.8dvh + 4.8rem), 0) scale(0.5)
+            rotate(360deg);
         }
         /* Loop 2 (360deg -> 720deg), spiraling directly into the top dock */
-        60.6% {
-          transform: translate(calc(-50% - 10.63rem), calc(14.27rem - 50%))
-            scale(0.44) rotate(405deg);
+        25.45% {
+          transform: translate3d(-10.63rem, 14.27rem, 0) scale(0.44)
+            rotate(405deg);
         }
-        66.2% {
-          transform: translate(calc(-50% - 12.26rem), calc(10.79rem - 50%))
-            scale(0.35) rotate(450deg);
+        27.8% {
+          transform: translate3d(-12.26rem, 10.79rem, 0) scale(0.35)
+            rotate(450deg);
         }
-        71.9% {
-          transform: translate(calc(-50% - 11.87rem), calc(7.46rem - 50%))
-            scale(0.27) rotate(495deg);
+        30.2% {
+          transform: translate3d(-11.87rem, 7.46rem, 0) scale(0.27)
+            rotate(495deg);
         }
-        77.5% {
-          transform: translate(calc(-50% - 10.23rem), calc(5.62rem - 50%))
-            scale(0.23) rotate(540deg);
+        32.55% {
+          transform: translate3d(-10.23rem, 5.62rem, 0) scale(0.23)
+            rotate(540deg);
         }
-        83.1% {
-          transform: translate(calc(-50% - 8.75rem), calc(5.39rem - 50%))
-            scale(0.26) rotate(585deg);
+        34.9% {
+          transform: translate3d(-8.75rem, 5.39rem, 0) scale(0.26)
+            rotate(585deg);
         }
-        88.8% {
-          transform: translate(calc(-50% - 8.43rem), calc(5.69rem - 50%))
-            scale(0.29) rotate(630deg);
+        37.3% {
+          transform: translate3d(-8.43rem, 5.69rem, 0) scale(0.29)
+            rotate(630deg);
         }
-        94.4% {
-          transform: translate(calc(-50% - 9.16rem), calc(5.14rem - 50%))
-            scale(0.27) rotate(675deg);
+        39.65% {
+          transform: translate3d(-9.16rem, 5.14rem, 0) scale(0.27)
+            rotate(675deg);
         }
+        42% {
+          transform: translate3d(-9.75rem, 2.9rem, 0) scale(0.21) rotate(720deg);
+        }
+        /* Hold in top dock while reading #about */
+        77% {
+          transform: translate3d(-9.75rem, 2.9rem, 0) scale(0.21) rotate(720deg);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+        }
+        /* Return to original hero placement in bottom #outro viewport */
         100% {
-          transform: translate(
-              calc(-50% - 9.75rem),
-              calc(env(safe-area-inset-top) + 2.9rem - 50%)
-            )
-            scale(0.21) rotate(720deg);
+          transform: translate3d(0, calc(50dvh - 3.25rem), 0) scale(1)
+            rotate(720deg);
         }
       }
 
       @keyframes command-dock-desktop {
         0% {
-          transform: translate(-50%, calc(50dvh - 50% + 9.75rem)) scale(1);
+          transform: translate3d(0, calc(50dvh + 9.75rem), 0) scale(1);
         }
-        72% {
-          transform: translate(calc(-50% + 1.98rem), calc(51dvh - 50%))
-            scale(0.95);
+        30.2% {
+          transform: translate3d(1.98rem, 51dvh, 0) scale(0.95);
+        }
+        42% {
+          transform: translate3d(2.75rem, 2.9rem, 0) scale(0.9);
+        }
+        77% {
+          transform: translate3d(2.75rem, 2.9rem, 0) scale(0.9);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
         }
         100% {
-          transform: translate(
-              calc(-50% + 2.75rem),
-              calc(env(safe-area-inset-top) + 2.9rem - 50%)
-            )
-            scale(0.9);
-        }
-      }
-
-      /* Return keyframes: glide smoothly back from top dock to original
-         centered hero placement as #outro enters at the bottom of the page. */
-      @keyframes fish-return-mobile {
-        from {
-          transform: translate(
-              -50%,
-              calc(env(safe-area-inset-top) + 2.4rem - 50%)
-            )
-            scale(0.26) rotate(0deg);
-          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
-        }
-        to {
-          transform: translate(-50%, calc(50dvh - 50% - 2.5rem)) scale(1)
-            rotate(0deg);
-        }
-      }
-
-      @keyframes command-return-mobile {
-        from {
-          transform: translate(
-              -50%,
-              calc(env(safe-area-inset-top) + 5.8rem - 50%)
-            )
-            scale(0.9);
-          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
-        }
-        to {
-          transform: translate(-50%, calc(50dvh - 50% + 6.75rem)) scale(1);
-        }
-      }
-
-      @keyframes fish-return-desktop {
-        from {
-          transform: translate(
-              calc(-50% - 9.75rem),
-              calc(env(safe-area-inset-top) + 2.9rem - 50%)
-            )
-            scale(0.21) rotate(0deg);
-          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
-        }
-        to {
-          transform: translate(-50%, calc(50dvh - 50% - 3.25rem)) scale(1)
-            rotate(0deg);
-        }
-      }
-
-      @keyframes command-return-desktop {
-        from {
-          transform: translate(
-              calc(-50% + 2.75rem),
-              calc(env(safe-area-inset-top) + 2.9rem - 50%)
-            )
-            scale(0.9);
-          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
-        }
-        to {
-          transform: translate(-50%, calc(50dvh - 50% + 9.75rem)) scale(1);
+          transform: translate3d(0, calc(50dvh + 9.75rem), 0) scale(1);
         }
       }
 
@@ -1352,6 +1394,11 @@
           }));
       plausible.init();
     </script>
+    <link rel="preconnect" href="https://fonts.bunny.net" />
+    <link
+      href="https://fonts.bunny.net/css?family=albert-sans:200,200i,300,400,600|capriola:400|instrument-sans:400,600,700"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <a
@@ -1463,222 +1510,228 @@
       <section id="hero" aria-label="init.fish installer">
         <div id="fish-dock">
           <div id="fish-container">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        xml:space="preserve"
-        style="
-          fill-rule: evenodd;
-          clip-rule: evenodd;
-          stroke-linejoin: round;
-          stroke-miterlimit: 2;
-        "
-        viewBox="0 0 280 230"
-      >
-        <path d="M0 0h280v230H0z" style="fill: none" />
-        <path
-          d="M38.5 176.6c-4.2 5.6-4.4 26.2.1 35 7.3 14.1 14.7 8.4 16.7 3.8 8.2-19-11.3-22.4-8.5-33.7s.3-16.7-8.3-5.1"
-          style="fill: #3e698d"
-        />
-        <clipPath id="a">
-          <path
-            d="M38.5 176.6c-4.2 5.6-4.4 26.2.1 35 7.3 14.1 14.7 8.4 16.7 3.8 8.2-19-11.3-22.4-8.5-33.7s.3-16.7-8.3-5.1"
-          />
-        </clipPath>
-        <g clip-path="url(#a)">
-          <path
-            d="M43.3 196.5c-1.6.4-2.8 1.6-2.6 6.3 0 1.1-5.6-6.8-5.2-3.6.7 4.8 1.5 9.3 3.1 12.4 7.3 14.1 14.7 8.4 16.7 3.8 3.4-8 2-13.4-.7-17.6-3.6-5.8-4.3 1.7-4.3 1.7l-1.5 5.8q-3-2.6-5.6-8.8"
-            style="fill: #6390bc"
-          />
-        </g>
-        <path
-          d="M38.5 176.6c-4.2 5.6-4.4 26.2.1 35 7.3 14.1 14.7 8.4 16.7 3.8 8.2-19-11.3-22.4-8.5-33.7s.3-16.7-8.3-5.1Z"
-          style="fill: none; stroke: #3e698d; stroke-width: 1px"
-        />
-        <path
-          d="M104.3 98.6c-12.5-6.7-54.7-6.8-54.7-6.8.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c2.2-1.5 4.7-.3 5.8 2 2 4 1.8 4.5 4.6 6.6 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.3 1.5 5.3 2.8 10 7 11 9.5 2 4.3 2.5 2.4 6 3.6 6.3 2.3 3 5.2 7.8 9s10 4.3 13.5 11.6c1 2.1.8 3.1 1 3.8 3.5 8.3-34.4 4.5-49.8-3.6"
-          style="fill: #b3d5f1"
-        />
-        <clipPath id="b">
-          <path
-            d="M104.3 98.6c-12.5-6.7-54.7-6.8-54.7-6.8.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c2.2-1.5 4.7-.3 5.8 2 2 4 1.8 4.5 4.6 6.6 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.3 1.5 5.3 2.8 10 7 11 9.5 2 4.3 2.5 2.4 6 3.6 6.3 2.3 3 5.2 7.8 9s10 4.3 13.5 11.6c1 2.1.8 3.1 1 3.8 3.5 8.3-34.4 4.5-49.8-3.6"
-          />
-        </clipPath>
-        <g clip-path="url(#b)">
-          <path
-            d="M62.7 75.7c.6 3.5-6.8-11.5 23.7-31.7 2.9-2 1.3-.4 2.7 2.5 2 4 1.8 4.4 4.6 6.5 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.2 1.5 5.4 2.8 10.1 7 11.2 9.5 1.9 4.3 2.4 2.4 6 3.6 6.2 2.3 3 5.2 7.7 9s10 4.3 13.5 11.6c4.5 9.5-6.2-.5-7-1.3h-.1c-2-1-3.5 0-5 1.6a1 1 0 0 1-.8 0q-1.9-2.7-2.5-7.4 0-.5-.6-.5c-2.2.2-4.5.8-6 2.9a.5.5 0 0 1-1-.2c-1.1-3-1.3-4.6.4-7.4a.6.6 0 0 0-.7-.7q-3.2 1.6-5.6 5.8a.6.6 0 0 1-1-.1c-.7-4-.2-6.6.6-10.7a.6.6 0 0 0-.7-.6c-3 .8-6.3 2.3-8.6 5.1a.6.6 0 0 1-1-.3c-.2-4 1.1-7 2.8-9.7a.6.6 0 0 0-.6-.9c-3.4 1.3-7.2 6-9.2 10.1a.6.6 0 0 1-1-.2c.4-4.7 2.2-11 3.7-15a.6.6 0 0 0-.8-.8 33 33 0 0 0-8.6 7.5.6.6 0 0 1-1-.4q0-5.7 1.7-10.5a.6.6 0 0 0-.8-.7c-4.1 2.1-10 5.8-13.6 11.4a.6.6 0 0 1-1-.3c-.2-4.6 1.7-9 4.5-13.7a.6.6 0 0 0-.9-.7A35 35 0 0 0 77 74.5a.6.6 0 0 1-1.1-.3C76.7 67.5 79 62 82 55.3v-.2c-.9-1.4-19.9 17.4-19.3 20.6"
-            style="fill: #d0f0f9"
-          />
-          <path
-            d="M49.6 91.8c.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c1.5-1.1 5.9-2.5 3.7-.5C67 61.5 58 79.2 58 92c0 1 0 4-5 4-5-.1-3.4-4-3.4-4"
-            style="fill: #6390bc"
-          />
-        </g>
-        <path
-          d="M104.3 98.6c-12.5-6.7-54.7-6.8-54.7-6.8.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c2.2-1.5 4.7-.3 5.8 2 2 4 1.8 4.5 4.6 6.6 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.3 1.5 5.3 2.8 10 7 11 9.5 2 4.3 2.5 2.4 6 3.6 6.3 2.3 3 5.2 7.8 9s10 4.3 13.5 11.6c1 2.1.8 3.1 1 3.8 3.5 8.3-34.4 4.5-49.8-3.6Z"
-          style="fill: none; stroke: #3e698d; stroke-width: 1px"
-        />
-        <path
-          d="M172.4 102.8c16.4-2.3 25.8 5 33.9-24.6s56.1-67.5 68-74c6.3-3.3 1.1 3.3.9 5-.3 2.4-.1 3.5-2.8 9.3-2 4.2-3.4 6-6 8.5-2.5 2.3-.7 4.1-.5 7.2.3 6.5-3.7 5.1-4.2 9.5-.3 3.4 1 4.4 1 11.6 0 3.8-3 10.9-7.1 14.3a15 15 0 0 0-5.3 11.8 33 33 0 0 1-5.2 14.9c-2 3.2-5.4 5.7-4.5 8.7s4.8 6.5 6.5 12.2c1.2 4 .3 8.8 2.2 12.3 2.1 3.8 5.5 3 7 7.1 3.8 10.2 10.4 12.7 8.4 14.1s-15.6 10.6-25.4 5.6c-10-5.2-16.8-14-33.8-22.7s-28.3-6.1-33.5 1.6c-8.5 12.4-31 40.2-58.3 49.2s-52 6.5-67.3 2.2c-9-2.6-18.7-8.3-24.8-13.8-5.7-5-7.7-8-13.6-19.3C2 142 .7 138 5.4 126.2A114 114 0 0 1 24 102.8c4.6-3.4-3-7.4 18.4-11.4 21.5-4 32-5.3 66.6 5.3 34.7 10.6 47.2 8.5 63.5 6.1"
-          style="fill: url(#c)"
-        />
-        <clipPath id="d">
-          <path
-            d="M172.4 102.8c16.4-2.3 25.8 5 33.9-24.6s56.1-67.5 68-74c6.3-3.3 1.1 3.3.9 5-.3 2.4-.1 3.5-2.8 9.3-2 4.2-3.4 6-6 8.5-2.5 2.3-.7 4.1-.5 7.2.3 6.5-3.7 5.1-4.2 9.5-.3 3.4 1 4.4 1 11.6 0 3.8-3 10.9-7.1 14.3a15 15 0 0 0-5.3 11.8 33 33 0 0 1-5.2 14.9c-2 3.2-5.4 5.7-4.5 8.7s4.8 6.5 6.5 12.2c1.2 4 .3 8.8 2.2 12.3 2.1 3.8 5.5 3 7 7.1 3.8 10.2 10.4 12.7 8.4 14.1s-15.6 10.6-25.4 5.6c-10-5.2-16.8-14-33.8-22.7s-28.3-6.1-33.5 1.6c-8.5 12.4-31 40.2-58.3 49.2s-52 6.5-67.3 2.2c-9-2.6-18.7-8.3-24.8-13.8-5.7-5-7.7-8-13.6-19.3C2 142 .7 138 5.4 126.2A114 114 0 0 1 24 102.8c4.6-3.4-3-7.4 18.4-11.4 21.5-4 32-5.3 66.6 5.3 34.7 10.6 47.2 8.5 63.5 6.1"
-          />
-        </clipPath>
-        <g clip-path="url(#d)">
-          <path
-            d="m251.5 154.2-3.6 38H6.6v-41.5s19 33.4 67.4 24.2c9.2-1.7 12-.3 17.8-.3s19.8-28 19.8-28a96 96 0 0 0 64.2-31.8c18.7-19.3 23 6.1 55-69.8 6.1-14.3 45-36.3 45-36.3s-7.6 10.2-15.4 15c-13 7.8-23.5 24-21.5 25.5 6.2-5.2 9.8-4.2 12.9-4.2a93 93 0 0 0-21 17.2c4.4-2 12.4-5.8 17-4.7-7 3.4-17.4 8.4-23 15 4.2-.8 9.6-2.1 15.8-1.8A45 45 0 0 0 218 85.3c2.9 0 4.8-2.4 13-.6-6 1.5-10.4 7.3-14 9 3.6-.1 6.8.3 8.7 2.4-2.8.6-5.2 3.3-7.5 7.1q6.5 2 14 .7-7.5 2.6-13.2 9.7 6.5 5 16 7.2a47 47 0 0 1-19.7 2.2 49 49 0 0 0 21.6 7.6q-3.2 2.5-9 3.4c1.9 2.2 7.3 5.2 17.2 9.2q-5.7.9-11.3-1.2c7 10 17.8 12.2 17.8 12.2"
-            style="fill: #6390bc"
-          />
-          <path
-            d="M206.1 131.6c7 4.2 20.8 11.2 30.5 17.8s23 3.3 26.7-.6c11.9-13 0 43.1 0 43.1H55.7v-3.1c14.1 2.9 49.5-5.7 47.6-10.3 3.3 2.7 16.5-3.6 15.8-8.3 7.8 3.5 20.2-7.7 19.8-12 5.7 1 14.5-6 13.6-12.8 5.6 1.6 18-11.3 16-13.8 15.3-14.2 19.8-10.7 37.6 0M195.3 103.7c-8 5.3 14.5-84.8 78.3-100.3 6.8-1.7 5.3 4 2.5 5.4-15.6 8-41 26.2-47.8 42.4-5.7 13.7-8.7 36.4-33 52.5"
-            style="fill: #3e698d"
-          />
-          <path
-            d="M96.3 126c-3 4.1 4.8 27.4-11.7 50.7-7.9 11.2 18.4-11.5 18.2-25-.3-13.5-3.5-30-6.5-25.7"
-            style="fill: #3e698d"
-          />
-          <path
-            d="M108.6 137.6c-2.5 2.5 1 19.5-12.7 33.9-6.6 6.8 14-6 15-15.4 1.1-9.2.3-21.1-2.3-18.5"
-            style="fill: #3e698d"
-          />
-          <path
-            d="M111.4 162.5a1 1 0 0 0 1 2c20.2-6 18.8-25.8 15-30.8l-8.3 7.5c3.4 8.4-1.4 16.6-7.7 21.3"
-            style="fill: #98c0e1"
-          />
-          <path
-            d="M111 126.8a1 1 0 0 1 .3-2c4.8 0 12.7 2.5 16.1 9 2.4 4.4 2 6.2-.2 9.3-3 4.3-8.7 6.2-8-.2 1.2-9.7-3.2-13.9-8.3-16"
-            style="fill: #6390bc"
-          />
-          <path
-            d="M129 155.8a1.1 1.1 0 0 0 1.2 1.8c15.7-5.7 14.2-21.6 11-25.6l-6.9 6.4c2.9 6.6-.5 13.2-5.3 17.4"
-            style="fill: #98c0e1"
-          />
-          <path
-            d="M128 126.9a1 1 0 0 1 .5-2c4 .1 9.9 2.2 12.6 7 2 3.8 1.8 5.3 0 7.9-2.4 3.6-7.2 5.4-6.6 0 .7-7.6-2.6-11.1-6.5-13"
-            style="fill: #6390bc"
-          />
-          <path
-            d="M144.7 146a1.1 1.1 0 0 0 1.4 1.7c10.1-5.2 8.5-16.3 6-19.1l-4.9 5c2.2 4.5.5 9.1-2.5 12.4"
-            style="fill: #98c0e1"
-          />
-          <path
-            d="M143.2 125.7a1 1 0 0 1 .6-2c2.9.4 6.4 1.8 8.3 4.9 1.7 2.7 1.6 3.8.3 5.9-1.7 2.8-5.2 4.3-5 .2.2-5-1.7-7.6-4.2-9"
-            style="fill: #6390bc"
-          />
-          <path
-            d="M156.7 137.2a1 1 0 0 0 1.6 1.4c6.3-5.1 4-13 2-14.9l-3.4 4.5c1.9 3 1.3 6.3-.2 9"
-            style="fill: #98c0e1"
-          />
-          <path
-            d="M153.9 122.7a1 1 0 0 1 .6-2c2 .3 4.3 1.2 5.8 3 1.6 2 1.6 3 .7 4.7-1 2.3-3.7 3.8-3.9.6q-.5-5-3.2-6.3"
-            style="fill: #6390bc"
-          />
-        </g>
-        <path
-          d="M172.4 102.8c16.4-2.3 25.8 5 33.9-24.6s56.1-67.5 68-74c6.3-3.3 1.1 3.3.9 5-.3 2.4-.1 3.5-2.8 9.3-2 4.2-3.4 6-6 8.5-2.5 2.3-.7 4.1-.5 7.2.3 6.5-3.7 5.1-4.2 9.5-.3 3.4 1 4.4 1 11.6 0 3.8-3 10.9-7.1 14.3a15 15 0 0 0-5.3 11.8 33 33 0 0 1-5.2 14.9c-2 3.2-5.4 5.7-4.5 8.7s4.8 6.5 6.5 12.2c1.2 4 .3 8.8 2.2 12.3 2.1 3.8 5.5 3 7 7.1 3.8 10.2 10.4 12.7 8.4 14.1s-15.6 10.6-25.4 5.6c-10-5.2-16.8-14-33.8-22.7s-28.3-6.1-33.5 1.6c-8.5 12.4-31 40.2-58.3 49.2s-52 6.5-67.3 2.2c-9-2.6-18.7-8.3-24.8-13.8-5.7-5-7.7-8-13.6-19.3C2 142 .7 138 5.4 126.2A114 114 0 0 1 24 102.8c4.6-3.4-3-7.4 18.4-11.4 21.5-4 32-5.3 66.6 5.3 34.7 10.6 47.2 8.5 63.5 6.1Z"
-          style="fill: none; stroke: #3e698d; stroke-width: 1px"
-        />
-        <path
-          d="M87.2 176.2c.8 12.1 13 43.7 24.2 48.5 11.1 5 8.3.5 11-11.4 2.1-9-7.8-26.8-16.4-30-8.7-3.2-6.7-6-9.7-8.7s-9.5-4.5-9.1 1.6"
-          style="fill: #98c0e1"
-        />
-        <clipPath id="e">
-          <path
-            d="M87.2 176.2c.8 12.1 13 43.7 24.2 48.5 11.1 5 8.3.5 11-11.4 2.1-9-7.8-26.8-16.4-30-8.7-3.2-6.7-6-9.7-8.7s-9.5-4.5-9.1 1.6"
-          />
-        </clipPath>
-        <g clip-path="url(#e)">
-          <path
-            d="M104.2 199.3a.4.4 0 0 0-.7.2q.8 4.8 3 9.8a.4.4 0 0 1-.7.4c-5.2-6.4-10-17.7-10.8-16.6-2.3 3.1 11.6 30.3 21.3 34.3 2.8 1.2 5-2.5 7.8-14.3 1.1-5-.7-9.6-5.6-16.7l-2.2-3-.5-.1-.2.5q1.3 4.5 1.8 10a.4.4 0 0 1-.7.1q-1.5-3.3-4.1-6.2a.4.4 0 0 0-.7.4q1.8 4.2 2.8 8.5a.4.4 0 0 1-.7.2q-1.2-2.2-2.9-3.6a.4.4 0 0 0-.5.5q1 2.7 1.1 6.3a.4.4 0 0 1-.7.2q-3.5-4.5-6.8-11"
-            style="fill: #d0f0f9"
-          />
-          <path
-            d="M86.7 176.6c3.8 28.9 20.2 48 28 50.7 6.5 2.3 5.3 0-.8-3.1-8.3-4.4-24.4-32.7-23.6-48.2.3-5-4.3-4.4-3.6.6"
-            style="fill: #6390bc"
-          />
-        </g>
-        <path
-          d="M87.2 176.2c.8 12.1 13 43.7 24.2 48.5 11.1 5 8.3.5 11-11.4 2.1-9-7.8-26.8-16.4-30-8.7-3.2-6.7-6-9.7-8.7s-9.5-4.5-9.1 1.6Z"
-          style="fill: none; stroke: #3e698d; stroke-width: 1px"
-        />
-        <path
-          d="M136.7 168.2c2.4 8.2 9.8 16.8 18.2 18.2 8.5 1.4 6.8-8.8.3-15.2-5.4-5.4-8.2-6.8-15-10.2-8.5-4.3-4.8 2.9-3.5 7.2"
-          style="fill: #6390bc"
-        />
-        <clipPath id="f">
-          <path
-            d="M136.7 168.2c2.4 8.2 9.8 16.8 18.2 18.2 8.5 1.4 6.8-8.8.3-15.2-5.4-5.4-8.2-6.8-15-10.2-8.5-4.3-4.8 2.9-3.5 7.2"
-          />
-        </clipPath>
-        <g clip-path="url(#f)">
-          <path
-            d="M145.1 174.2a.6.6 0 0 0-1 .5q.3 1.3.8 2.5v.7q-.3.3-.7.1c-1.7-.7-3.7-1.4-2.4.3 3.4 4.6 6 7.5 14.4 8.9s6.7-10.8-1-16c-.7-.5.3 3.8-.2 5q-.4 0-.6-.3a8 8 0 0 0-3.8-3 .6.6 0 0 0-.8.7l.3 3a.6.6 0 0 1-.9.5q-1.8-.8-4-3"
-            style="fill: #98c0e1"
-          />
-        </g>
-        <path
-          d="M136.7 168.2c2.4 8.2 9.8 16.8 18.2 18.2 8.5 1.4 6.8-8.8.3-15.2-5.4-5.4-8.2-6.8-15-10.2-8.5-4.3-4.8 2.9-3.5 7.2Z"
-          style="fill: none; stroke: #3e698d; stroke-width: 1px"
-        />
-        <g class="eye-group" data-center-x="69" data-center-y="119.6">
-          <path
-            d="M80.2 120.3c0 6.8-5.7 12.4-12.7 12.4-7.1 0-12.8-5.6-12.8-12.4s5.7-12.4 12.8-12.4c7 0 12.7 5.5 12.7 12.4Z"
-            style="fill: #fff; stroke: #000; stroke-width: 0.5px"
-            class="sclera"
-          />
-          <path
-            d="M77.7 119.6a8.7 8.7 0 1 1-17.4 0 8.7 8.7 0 0 1 17.4 0"
-            class="pupil"
-          />
-          <path
-            d="M72 119.6c0 1.5-1.3 2.8-3 2.8s-3-1.3-3-2.8c0-1.6 1.3-2.8 3-2.8s3 1.2 3 2.8"
-            style="fill: #01c700"
-            class="pupil-shine"
-          />
-        </g>
-        <g class="eye-group" data-center-x="13.4" data-center-y="116.8">
-          <path
-            d="M19.5 107.8c3.5.8 3.3 6 1.5 11.8-1.9 6-5.9 10.3-10.6 8.8-4.8-1.5-4.8-6.7-3-12.6 2-5.9 7.2-9 12-8Z"
-            style="fill: #fff; stroke: #000; stroke-width: 0.5px"
-            class="sclera"
-          />
-          <path
-            d="M15.8 110.3c3.9 1 3.6 4.4 2.5 8.1-1.2 3.8-3.5 6.2-7.5 5.1-3-.8-3.6-4.4-2.4-8.1s4.5-5.9 7.4-5.1"
-            class="pupil"
-          />
-          <path
-            d="M15.8 116.8q-.2 2.3-2.4 2.5a2.5 2.5 0 0 1-2.3-2.5q.2-2.3 2.3-2.5 2.3.1 2.4 2.5"
-            style="fill: #01c700"
-            class="pupil-shine"
-          />
-        </g>
-        <g id="mouth-group">
-          <path
-            id="mouth-smile"
-            d="M29.5 140.7c-3-.5-3.1 5.2 1 7.5 4.2 2.3 8.6 2 11 0 2.2-2 2.4-6.6.4-7.2-2.6-.9-3.8.5-6 .5q-3.7-.2-6.4-.8"
-          />
-          <path
-            style="display: none"
-            id="mouth-surprise"
-            d="M28.5 140.1c-1.9 3-3.7 6.2 1.2 8.8s10 2.3 12.7 0c2.7-2.4 2-6.4.6-8.5-3-4.6-12.4-3.6-14.5-.3"
-          />
-        </g>
-        <defs>
-          <radialGradient
-            id="c"
-            cx="0"
-            cy="0"
-            r="1"
-            gradientTransform="matrix(195.2 16 -6 72.9 12.4 76.6)"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" style="stop-color: #d0f0f9; stop-opacity: 1" />
-            <stop offset="1" style="stop-color: #98c0e1; stop-opacity: 1" />
-          </radialGradient>
-        </defs>
-          </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              xml:space="preserve"
+              style="
+                fill-rule: evenodd;
+                clip-rule: evenodd;
+                stroke-linejoin: round;
+                stroke-miterlimit: 2;
+              "
+              viewBox="0 0 280 230"
+            >
+              <path d="M0 0h280v230H0z" style="fill: none" />
+              <path
+                d="M38.5 176.6c-4.2 5.6-4.4 26.2.1 35 7.3 14.1 14.7 8.4 16.7 3.8 8.2-19-11.3-22.4-8.5-33.7s.3-16.7-8.3-5.1"
+                style="fill: #3e698d"
+              />
+              <clipPath id="a">
+                <path
+                  d="M38.5 176.6c-4.2 5.6-4.4 26.2.1 35 7.3 14.1 14.7 8.4 16.7 3.8 8.2-19-11.3-22.4-8.5-33.7s.3-16.7-8.3-5.1"
+                />
+              </clipPath>
+              <g clip-path="url(#a)">
+                <path
+                  d="M43.3 196.5c-1.6.4-2.8 1.6-2.6 6.3 0 1.1-5.6-6.8-5.2-3.6.7 4.8 1.5 9.3 3.1 12.4 7.3 14.1 14.7 8.4 16.7 3.8 3.4-8 2-13.4-.7-17.6-3.6-5.8-4.3 1.7-4.3 1.7l-1.5 5.8q-3-2.6-5.6-8.8"
+                  style="fill: #6390bc"
+                />
+              </g>
+              <path
+                d="M38.5 176.6c-4.2 5.6-4.4 26.2.1 35 7.3 14.1 14.7 8.4 16.7 3.8 8.2-19-11.3-22.4-8.5-33.7s.3-16.7-8.3-5.1Z"
+                style="fill: none; stroke: #3e698d; stroke-width: 1px"
+              />
+              <path
+                d="M104.3 98.6c-12.5-6.7-54.7-6.8-54.7-6.8.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c2.2-1.5 4.7-.3 5.8 2 2 4 1.8 4.5 4.6 6.6 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.3 1.5 5.3 2.8 10 7 11 9.5 2 4.3 2.5 2.4 6 3.6 6.3 2.3 3 5.2 7.8 9s10 4.3 13.5 11.6c1 2.1.8 3.1 1 3.8 3.5 8.3-34.4 4.5-49.8-3.6"
+                style="fill: #b3d5f1"
+              />
+              <clipPath id="b">
+                <path
+                  d="M104.3 98.6c-12.5-6.7-54.7-6.8-54.7-6.8.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c2.2-1.5 4.7-.3 5.8 2 2 4 1.8 4.5 4.6 6.6 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.3 1.5 5.3 2.8 10 7 11 9.5 2 4.3 2.5 2.4 6 3.6 6.3 2.3 3 5.2 7.8 9s10 4.3 13.5 11.6c1 2.1.8 3.1 1 3.8 3.5 8.3-34.4 4.5-49.8-3.6"
+                />
+              </clipPath>
+              <g clip-path="url(#b)">
+                <path
+                  d="M62.7 75.7c.6 3.5-6.8-11.5 23.7-31.7 2.9-2 1.3-.4 2.7 2.5 2 4 1.8 4.4 4.6 6.5 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.2 1.5 5.4 2.8 10.1 7 11.2 9.5 1.9 4.3 2.4 2.4 6 3.6 6.2 2.3 3 5.2 7.7 9s10 4.3 13.5 11.6c4.5 9.5-6.2-.5-7-1.3h-.1c-2-1-3.5 0-5 1.6a1 1 0 0 1-.8 0q-1.9-2.7-2.5-7.4 0-.5-.6-.5c-2.2.2-4.5.8-6 2.9a.5.5 0 0 1-1-.2c-1.1-3-1.3-4.6.4-7.4a.6.6 0 0 0-.7-.7q-3.2 1.6-5.6 5.8a.6.6 0 0 1-1-.1c-.7-4-.2-6.6.6-10.7a.6.6 0 0 0-.7-.6c-3 .8-6.3 2.3-8.6 5.1a.6.6 0 0 1-1-.3c-.2-4 1.1-7 2.8-9.7a.6.6 0 0 0-.6-.9c-3.4 1.3-7.2 6-9.2 10.1a.6.6 0 0 1-1-.2c.4-4.7 2.2-11 3.7-15a.6.6 0 0 0-.8-.8 33 33 0 0 0-8.6 7.5.6.6 0 0 1-1-.4q0-5.7 1.7-10.5a.6.6 0 0 0-.8-.7c-4.1 2.1-10 5.8-13.6 11.4a.6.6 0 0 1-1-.3c-.2-4.6 1.7-9 4.5-13.7a.6.6 0 0 0-.9-.7A35 35 0 0 0 77 74.5a.6.6 0 0 1-1.1-.3C76.7 67.5 79 62 82 55.3v-.2c-.9-1.4-19.9 17.4-19.3 20.6"
+                  style="fill: #d0f0f9"
+                />
+                <path
+                  d="M49.6 91.8c.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c1.5-1.1 5.9-2.5 3.7-.5C67 61.5 58 79.2 58 92c0 1 0 4-5 4-5-.1-3.4-4-3.4-4"
+                  style="fill: #6390bc"
+                />
+              </g>
+              <path
+                d="M104.3 98.6c-12.5-6.7-54.7-6.8-54.7-6.8.9-8.8 5.6-17.4 9.5-23.6a78 78 0 0 1 24.2-23.8c2.2-1.5 4.7-.3 5.8 2 2 4 1.8 4.5 4.6 6.6 3.9 2.9 4 1 7.6 3.2 4.7 2.8 4.2 4.8 8.2 7 1.6 1 .8-.7 5.3 1.5 5.3 2.8 10 7 11 9.5 2 4.3 2.5 2.4 6 3.6 6.3 2.3 3 5.2 7.8 9s10 4.3 13.5 11.6c1 2.1.8 3.1 1 3.8 3.5 8.3-34.4 4.5-49.8-3.6Z"
+                style="fill: none; stroke: #3e698d; stroke-width: 1px"
+              />
+              <path
+                d="M172.4 102.8c16.4-2.3 25.8 5 33.9-24.6s56.1-67.5 68-74c6.3-3.3 1.1 3.3.9 5-.3 2.4-.1 3.5-2.8 9.3-2 4.2-3.4 6-6 8.5-2.5 2.3-.7 4.1-.5 7.2.3 6.5-3.7 5.1-4.2 9.5-.3 3.4 1 4.4 1 11.6 0 3.8-3 10.9-7.1 14.3a15 15 0 0 0-5.3 11.8 33 33 0 0 1-5.2 14.9c-2 3.2-5.4 5.7-4.5 8.7s4.8 6.5 6.5 12.2c1.2 4 .3 8.8 2.2 12.3 2.1 3.8 5.5 3 7 7.1 3.8 10.2 10.4 12.7 8.4 14.1s-15.6 10.6-25.4 5.6c-10-5.2-16.8-14-33.8-22.7s-28.3-6.1-33.5 1.6c-8.5 12.4-31 40.2-58.3 49.2s-52 6.5-67.3 2.2c-9-2.6-18.7-8.3-24.8-13.8-5.7-5-7.7-8-13.6-19.3C2 142 .7 138 5.4 126.2A114 114 0 0 1 24 102.8c4.6-3.4-3-7.4 18.4-11.4 21.5-4 32-5.3 66.6 5.3 34.7 10.6 47.2 8.5 63.5 6.1"
+                style="fill: url(#c)"
+              />
+              <clipPath id="d">
+                <path
+                  d="M172.4 102.8c16.4-2.3 25.8 5 33.9-24.6s56.1-67.5 68-74c6.3-3.3 1.1 3.3.9 5-.3 2.4-.1 3.5-2.8 9.3-2 4.2-3.4 6-6 8.5-2.5 2.3-.7 4.1-.5 7.2.3 6.5-3.7 5.1-4.2 9.5-.3 3.4 1 4.4 1 11.6 0 3.8-3 10.9-7.1 14.3a15 15 0 0 0-5.3 11.8 33 33 0 0 1-5.2 14.9c-2 3.2-5.4 5.7-4.5 8.7s4.8 6.5 6.5 12.2c1.2 4 .3 8.8 2.2 12.3 2.1 3.8 5.5 3 7 7.1 3.8 10.2 10.4 12.7 8.4 14.1s-15.6 10.6-25.4 5.6c-10-5.2-16.8-14-33.8-22.7s-28.3-6.1-33.5 1.6c-8.5 12.4-31 40.2-58.3 49.2s-52 6.5-67.3 2.2c-9-2.6-18.7-8.3-24.8-13.8-5.7-5-7.7-8-13.6-19.3C2 142 .7 138 5.4 126.2A114 114 0 0 1 24 102.8c4.6-3.4-3-7.4 18.4-11.4 21.5-4 32-5.3 66.6 5.3 34.7 10.6 47.2 8.5 63.5 6.1"
+                />
+              </clipPath>
+              <g clip-path="url(#d)">
+                <path
+                  d="m251.5 154.2-3.6 38H6.6v-41.5s19 33.4 67.4 24.2c9.2-1.7 12-.3 17.8-.3s19.8-28 19.8-28a96 96 0 0 0 64.2-31.8c18.7-19.3 23 6.1 55-69.8 6.1-14.3 45-36.3 45-36.3s-7.6 10.2-15.4 15c-13 7.8-23.5 24-21.5 25.5 6.2-5.2 9.8-4.2 12.9-4.2a93 93 0 0 0-21 17.2c4.4-2 12.4-5.8 17-4.7-7 3.4-17.4 8.4-23 15 4.2-.8 9.6-2.1 15.8-1.8A45 45 0 0 0 218 85.3c2.9 0 4.8-2.4 13-.6-6 1.5-10.4 7.3-14 9 3.6-.1 6.8.3 8.7 2.4-2.8.6-5.2 3.3-7.5 7.1q6.5 2 14 .7-7.5 2.6-13.2 9.7 6.5 5 16 7.2a47 47 0 0 1-19.7 2.2 49 49 0 0 0 21.6 7.6q-3.2 2.5-9 3.4c1.9 2.2 7.3 5.2 17.2 9.2q-5.7.9-11.3-1.2c7 10 17.8 12.2 17.8 12.2"
+                  style="fill: #6390bc"
+                />
+                <path
+                  d="M206.1 131.6c7 4.2 20.8 11.2 30.5 17.8s23 3.3 26.7-.6c11.9-13 0 43.1 0 43.1H55.7v-3.1c14.1 2.9 49.5-5.7 47.6-10.3 3.3 2.7 16.5-3.6 15.8-8.3 7.8 3.5 20.2-7.7 19.8-12 5.7 1 14.5-6 13.6-12.8 5.6 1.6 18-11.3 16-13.8 15.3-14.2 19.8-10.7 37.6 0M195.3 103.7c-8 5.3 14.5-84.8 78.3-100.3 6.8-1.7 5.3 4 2.5 5.4-15.6 8-41 26.2-47.8 42.4-5.7 13.7-8.7 36.4-33 52.5"
+                  style="fill: #3e698d"
+                />
+                <path
+                  d="M96.3 126c-3 4.1 4.8 27.4-11.7 50.7-7.9 11.2 18.4-11.5 18.2-25-.3-13.5-3.5-30-6.5-25.7"
+                  style="fill: #3e698d"
+                />
+                <path
+                  d="M108.6 137.6c-2.5 2.5 1 19.5-12.7 33.9-6.6 6.8 14-6 15-15.4 1.1-9.2.3-21.1-2.3-18.5"
+                  style="fill: #3e698d"
+                />
+                <path
+                  d="M111.4 162.5a1 1 0 0 0 1 2c20.2-6 18.8-25.8 15-30.8l-8.3 7.5c3.4 8.4-1.4 16.6-7.7 21.3"
+                  style="fill: #98c0e1"
+                />
+                <path
+                  d="M111 126.8a1 1 0 0 1 .3-2c4.8 0 12.7 2.5 16.1 9 2.4 4.4 2 6.2-.2 9.3-3 4.3-8.7 6.2-8-.2 1.2-9.7-3.2-13.9-8.3-16"
+                  style="fill: #6390bc"
+                />
+                <path
+                  d="M129 155.8a1.1 1.1 0 0 0 1.2 1.8c15.7-5.7 14.2-21.6 11-25.6l-6.9 6.4c2.9 6.6-.5 13.2-5.3 17.4"
+                  style="fill: #98c0e1"
+                />
+                <path
+                  d="M128 126.9a1 1 0 0 1 .5-2c4 .1 9.9 2.2 12.6 7 2 3.8 1.8 5.3 0 7.9-2.4 3.6-7.2 5.4-6.6 0 .7-7.6-2.6-11.1-6.5-13"
+                  style="fill: #6390bc"
+                />
+                <path
+                  d="M144.7 146a1.1 1.1 0 0 0 1.4 1.7c10.1-5.2 8.5-16.3 6-19.1l-4.9 5c2.2 4.5.5 9.1-2.5 12.4"
+                  style="fill: #98c0e1"
+                />
+                <path
+                  d="M143.2 125.7a1 1 0 0 1 .6-2c2.9.4 6.4 1.8 8.3 4.9 1.7 2.7 1.6 3.8.3 5.9-1.7 2.8-5.2 4.3-5 .2.2-5-1.7-7.6-4.2-9"
+                  style="fill: #6390bc"
+                />
+                <path
+                  d="M156.7 137.2a1 1 0 0 0 1.6 1.4c6.3-5.1 4-13 2-14.9l-3.4 4.5c1.9 3 1.3 6.3-.2 9"
+                  style="fill: #98c0e1"
+                />
+                <path
+                  d="M153.9 122.7a1 1 0 0 1 .6-2c2 .3 4.3 1.2 5.8 3 1.6 2 1.6 3 .7 4.7-1 2.3-3.7 3.8-3.9.6q-.5-5-3.2-6.3"
+                  style="fill: #6390bc"
+                />
+              </g>
+              <path
+                d="M172.4 102.8c16.4-2.3 25.8 5 33.9-24.6s56.1-67.5 68-74c6.3-3.3 1.1 3.3.9 5-.3 2.4-.1 3.5-2.8 9.3-2 4.2-3.4 6-6 8.5-2.5 2.3-.7 4.1-.5 7.2.3 6.5-3.7 5.1-4.2 9.5-.3 3.4 1 4.4 1 11.6 0 3.8-3 10.9-7.1 14.3a15 15 0 0 0-5.3 11.8 33 33 0 0 1-5.2 14.9c-2 3.2-5.4 5.7-4.5 8.7s4.8 6.5 6.5 12.2c1.2 4 .3 8.8 2.2 12.3 2.1 3.8 5.5 3 7 7.1 3.8 10.2 10.4 12.7 8.4 14.1s-15.6 10.6-25.4 5.6c-10-5.2-16.8-14-33.8-22.7s-28.3-6.1-33.5 1.6c-8.5 12.4-31 40.2-58.3 49.2s-52 6.5-67.3 2.2c-9-2.6-18.7-8.3-24.8-13.8-5.7-5-7.7-8-13.6-19.3C2 142 .7 138 5.4 126.2A114 114 0 0 1 24 102.8c4.6-3.4-3-7.4 18.4-11.4 21.5-4 32-5.3 66.6 5.3 34.7 10.6 47.2 8.5 63.5 6.1Z"
+                style="fill: none; stroke: #3e698d; stroke-width: 1px"
+              />
+              <path
+                d="M87.2 176.2c.8 12.1 13 43.7 24.2 48.5 11.1 5 8.3.5 11-11.4 2.1-9-7.8-26.8-16.4-30-8.7-3.2-6.7-6-9.7-8.7s-9.5-4.5-9.1 1.6"
+                style="fill: #98c0e1"
+              />
+              <clipPath id="e">
+                <path
+                  d="M87.2 176.2c.8 12.1 13 43.7 24.2 48.5 11.1 5 8.3.5 11-11.4 2.1-9-7.8-26.8-16.4-30-8.7-3.2-6.7-6-9.7-8.7s-9.5-4.5-9.1 1.6"
+                />
+              </clipPath>
+              <g clip-path="url(#e)">
+                <path
+                  d="M104.2 199.3a.4.4 0 0 0-.7.2q.8 4.8 3 9.8a.4.4 0 0 1-.7.4c-5.2-6.4-10-17.7-10.8-16.6-2.3 3.1 11.6 30.3 21.3 34.3 2.8 1.2 5-2.5 7.8-14.3 1.1-5-.7-9.6-5.6-16.7l-2.2-3-.5-.1-.2.5q1.3 4.5 1.8 10a.4.4 0 0 1-.7.1q-1.5-3.3-4.1-6.2a.4.4 0 0 0-.7.4q1.8 4.2 2.8 8.5a.4.4 0 0 1-.7.2q-1.2-2.2-2.9-3.6a.4.4 0 0 0-.5.5q1 2.7 1.1 6.3a.4.4 0 0 1-.7.2q-3.5-4.5-6.8-11"
+                  style="fill: #d0f0f9"
+                />
+                <path
+                  d="M86.7 176.6c3.8 28.9 20.2 48 28 50.7 6.5 2.3 5.3 0-.8-3.1-8.3-4.4-24.4-32.7-23.6-48.2.3-5-4.3-4.4-3.6.6"
+                  style="fill: #6390bc"
+                />
+              </g>
+              <path
+                d="M87.2 176.2c.8 12.1 13 43.7 24.2 48.5 11.1 5 8.3.5 11-11.4 2.1-9-7.8-26.8-16.4-30-8.7-3.2-6.7-6-9.7-8.7s-9.5-4.5-9.1 1.6Z"
+                style="fill: none; stroke: #3e698d; stroke-width: 1px"
+              />
+              <path
+                d="M136.7 168.2c2.4 8.2 9.8 16.8 18.2 18.2 8.5 1.4 6.8-8.8.3-15.2-5.4-5.4-8.2-6.8-15-10.2-8.5-4.3-4.8 2.9-3.5 7.2"
+                style="fill: #6390bc"
+              />
+              <clipPath id="f">
+                <path
+                  d="M136.7 168.2c2.4 8.2 9.8 16.8 18.2 18.2 8.5 1.4 6.8-8.8.3-15.2-5.4-5.4-8.2-6.8-15-10.2-8.5-4.3-4.8 2.9-3.5 7.2"
+                />
+              </clipPath>
+              <g clip-path="url(#f)">
+                <path
+                  d="M145.1 174.2a.6.6 0 0 0-1 .5q.3 1.3.8 2.5v.7q-.3.3-.7.1c-1.7-.7-3.7-1.4-2.4.3 3.4 4.6 6 7.5 14.4 8.9s6.7-10.8-1-16c-.7-.5.3 3.8-.2 5q-.4 0-.6-.3a8 8 0 0 0-3.8-3 .6.6 0 0 0-.8.7l.3 3a.6.6 0 0 1-.9.5q-1.8-.8-4-3"
+                  style="fill: #98c0e1"
+                />
+              </g>
+              <path
+                d="M136.7 168.2c2.4 8.2 9.8 16.8 18.2 18.2 8.5 1.4 6.8-8.8.3-15.2-5.4-5.4-8.2-6.8-15-10.2-8.5-4.3-4.8 2.9-3.5 7.2Z"
+                style="fill: none; stroke: #3e698d; stroke-width: 1px"
+              />
+              <g class="eye-group" data-center-x="69" data-center-y="119.6">
+                <path
+                  d="M80.2 120.3c0 6.8-5.7 12.4-12.7 12.4-7.1 0-12.8-5.6-12.8-12.4s5.7-12.4 12.8-12.4c7 0 12.7 5.5 12.7 12.4Z"
+                  style="fill: #fff; stroke: #000; stroke-width: 0.5px"
+                  class="sclera"
+                />
+                <path
+                  d="M77.7 119.6a8.7 8.7 0 1 1-17.4 0 8.7 8.7 0 0 1 17.4 0"
+                  class="pupil"
+                />
+                <path
+                  d="M72 119.6c0 1.5-1.3 2.8-3 2.8s-3-1.3-3-2.8c0-1.6 1.3-2.8 3-2.8s3 1.2 3 2.8"
+                  style="fill: #01c700"
+                  class="pupil-shine"
+                />
+              </g>
+              <g class="eye-group" data-center-x="13.4" data-center-y="116.8">
+                <path
+                  d="M19.5 107.8c3.5.8 3.3 6 1.5 11.8-1.9 6-5.9 10.3-10.6 8.8-4.8-1.5-4.8-6.7-3-12.6 2-5.9 7.2-9 12-8Z"
+                  style="fill: #fff; stroke: #000; stroke-width: 0.5px"
+                  class="sclera"
+                />
+                <path
+                  d="M15.8 110.3c3.9 1 3.6 4.4 2.5 8.1-1.2 3.8-3.5 6.2-7.5 5.1-3-.8-3.6-4.4-2.4-8.1s4.5-5.9 7.4-5.1"
+                  class="pupil"
+                />
+                <path
+                  d="M15.8 116.8q-.2 2.3-2.4 2.5a2.5 2.5 0 0 1-2.3-2.5q.2-2.3 2.3-2.5 2.3.1 2.4 2.5"
+                  style="fill: #01c700"
+                  class="pupil-shine"
+                />
+              </g>
+              <g id="mouth-group">
+                <path
+                  id="mouth-smile"
+                  d="M29.5 140.7c-3-.5-3.1 5.2 1 7.5 4.2 2.3 8.6 2 11 0 2.2-2 2.4-6.6.4-7.2-2.6-.9-3.8.5-6 .5q-3.7-.2-6.4-.8"
+                />
+                <path
+                  style="display: none"
+                  id="mouth-surprise"
+                  d="M28.5 140.1c-1.9 3-3.7 6.2 1.2 8.8s10 2.3 12.7 0c2.7-2.4 2-6.4.6-8.5-3-4.6-12.4-3.6-14.5-.3"
+                />
+              </g>
+              <defs>
+                <radialGradient
+                  id="c"
+                  cx="0"
+                  cy="0"
+                  r="1"
+                  gradientTransform="matrix(195.2 16 -6 72.9 12.4 76.6)"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop
+                    offset="0"
+                    style="stop-color: #d0f0f9; stop-opacity: 1"
+                  />
+                  <stop
+                    offset="1"
+                    style="stop-color: #98c0e1; stop-opacity: 1"
+                  />
+                </radialGradient>
+              </defs>
+            </svg>
           </div>
         </div>
 
@@ -1732,9 +1785,7 @@
         <div class="about-inner">
           <header class="about-intro">
             <span class="eyebrow">About init.fish</span>
-            <h2 id="about-heading">
-              One command. Any machine. Fish ready.
-            </h2>
+            <h2 id="about-heading">One command. Any machine. Go Fish.</h2>
             <p class="about-lead">
               <strong>init.fish</strong> is a universal POSIX
               <code>sh</code> installer for Fish shell. Pipe it straight into
@@ -1745,8 +1796,8 @@
               Setting up a fresh laptop, container, or VPS shouldn't mean
               looking up which PPA, signing key, or package flag a distro needs
               today—then remembering to update <code>/etc/shells</code> and run
-              <code>chsh</code>. init.fish handles the boring parts in seconds
-              so you can get straight to work.
+              <code>chsh</code>. One simple <code>curl</code> to <strong>init.fish</strong>
+              is all you need to remember.
             </p>
           </header>
 
@@ -1787,7 +1838,9 @@
                 >
                   <path d="M12 3v12" />
                   <path d="m8 11 4 4 4-4" />
-                  <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" />
+                  <path
+                    d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"
+                  />
                 </svg>
               </div>
               <h3>Modern Fish 4.x</h3>
@@ -1839,49 +1892,36 @@
               <h3>Portable &amp; idempotent</h3>
               <p>
                 Written in plain POSIX <code>sh</code> so it runs before you
-                have Fish or Bash extras. Safe to re-run, with
-                <code>-y</code> / <code>--yes</code> for scripts and dotfiles.
+                have Fish or Bash extras. Safe to re-run, with <code>-y</code> /
+                <code>--yes</code> for scripts and dotfiles.
               </p>
             </article>
           </div>
 
           <div class="glass-panel platforms-card">
             <div class="platforms-row">
-              <p class="platforms-label">Supported package managers</p>
+              <h4>Supported package managers</h4>
               <ul class="pill-list" aria-label="Supported package managers">
-                <li>brew</li>
-                <li>port</li>
-                <li>apt</li>
-                <li>dnf</li>
-                <li>yum</li>
-                <li>pacman</li>
-                <li>apk</li>
-                <li>zypper</li>
+                <li data-name="brew">brew</li>
+                <li data-name="port">port</li>
+                <li data-name="apt">apt</li>
+                <li data-name="dnf">dnf</li>
+                <li data-name="yum">yum</li>
+                <li data-name="pacman">pacman</li>
+                <li data-name="apk">apk</li>
+                <li data-name="zypper">zypper</li>
               </ul>
             </div>
-            <p class="platforms-note">
-              <span class="platforms-note-item">
-                Non-interactive setup:
-                <code>curl -fsSL init.fish | sh -s -- -y</code>
-              </span>
-              <span class="platforms-note-item">
-                Inspect anytime via
-                <code>curl -fsSL init.fish</code>
-              </span>
-            </p>
           </div>
 
           <footer class="about-footer">
-            <span>
-              Open source &middot; Built for quick, repeatable Fish setups.
-            </span>
             <nav class="about-links" aria-label="Project links">
               <a
                 href="https://github.com/christippett/init-fish/blob/main/install.sh"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View install.sh
+                View script source
               </a>
               <a
                 href="https://fishshell.com/docs/current/"
