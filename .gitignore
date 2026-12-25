@@ -1,1 +1,4 @@
 .crush/
+!.github/
+!.github/workflows/
+!.github/workflows/test.yml
