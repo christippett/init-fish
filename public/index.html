@@ -194,33 +194,35 @@
         background: rgba(224, 242, 254, 0.12);
       }
 
-      /* Frosted backdrop behind the docked header (activated with scroll-driven animation) */
+      /* Soft frosted backdrop behind the docked top-left fish */
       #dock-backdrop {
         display: none;
         position: fixed;
         top: 0;
         left: 0;
         right: 0;
-        height: calc(env(safe-area-inset-top) + 8.5rem);
+        height: calc(env(safe-area-inset-top) + 5rem);
         z-index: 25;
         pointer-events: none;
         opacity: 0;
         background: linear-gradient(
-          rgba(3, 105, 161, 0.88) 25%,
-          rgba(7, 89, 133, 0)
+          180deg,
+          rgba(3, 105, 161, 0.94) 0%,
+          rgba(7, 89, 133, 0.72) 55%,
+          rgba(7, 89, 133, 0) 100%
         );
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         -webkit-mask-image: linear-gradient(
           180deg,
           #000 0%,
-          #000 72%,
+          #000 62%,
           transparent 100%
         );
         mask-image: linear-gradient(
           180deg,
           #000 0%,
-          #000 72%,
+          #000 62%,
           transparent 100%
         );
       }
@@ -287,7 +289,7 @@
         position: relative;
         z-index: 31;
         transform-origin: center center;
-        will-change: transform;
+        will-change: transform, opacity;
         pointer-events: auto;
       }
 
@@ -422,7 +424,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: calc(env(safe-area-inset-top) + 16.5rem)
+        padding: calc(env(safe-area-inset-top) + 6.25rem)
           max(1.25rem, env(safe-area-inset-right))
           calc(env(safe-area-inset-bottom) + 4rem)
           max(1.25rem, env(safe-area-inset-left));
@@ -778,7 +780,27 @@
         }
 
         #dock-backdrop {
-          height: calc(env(safe-area-inset-top) + 6rem);
+          right: auto;
+          width: 13rem;
+          height: calc(env(safe-area-inset-top) + 8.5rem);
+          background: radial-gradient(
+            ellipse 85% 80% at 18% 18%,
+            rgba(3, 105, 161, 0.85) 0%,
+            rgba(7, 89, 133, 0.35) 55%,
+            rgba(7, 89, 133, 0) 100%
+          );
+          -webkit-mask-image: radial-gradient(
+            ellipse 88% 84% at 18% 18%,
+            #000 0%,
+            #000 38%,
+            transparent 100%
+          );
+          mask-image: radial-gradient(
+            ellipse 88% 84% at 18% 18%,
+            #000 0%,
+            #000 38%,
+            transparent 100%
+          );
         }
 
         #fish-container {
@@ -787,7 +809,7 @@
         }
 
         #about {
-          padding-top: calc(env(safe-area-inset-top) + 13.5rem);
+          padding-top: calc(env(safe-area-inset-top) + 5rem);
         }
       }
 
@@ -1007,7 +1029,7 @@
             animation-range: entry 0% cover 18%;
           }
 
-          /* Desktop: fish glides up-left & resizes beside command bar,
+          /* Desktop: fish glides to top-left while command bar fades out,
              then both return to original placement in the bottom #outro viewport */
           @media (min-width: 768px) {
             #dock-backdrop {
@@ -1116,211 +1138,242 @@
       }
 
       /* Single-timeline keyframes mapped onto scroll(root block):
-         Mobile:  0–33% swim left + double loop + dock, 33–82% hold, 82–100% return
-         Desktop: 0–42% swim left + double loop + dock, 42–77% hold, 77–100% return */
+         Mobile:  0–33% swim left + double loop + dock top-left, 33–82% hold, 82–100% return
+         Desktop: 0–42% swim left + double loop + dock top-left, 42–77% hold, 77–100% return */
       @keyframes fish-dock-mobile {
         0% {
-          transform: translate3d(0, calc(50dvh - 2.5rem), 0) scale(1)
+          transform: translate3d(0rem, calc(50dvh - 2.5rem), 0) scale(1)
             rotate(0deg);
         }
         /* Lateral swim left straight into Loop 1 */
         3.3% {
-          transform: translate3d(-1.5rem, calc(50dvh - 2.5rem), 0) scale(0.87)
-            rotate(0deg);
+          transform: translate3d(calc(-2.81vw - 1.02rem), calc(50dvh - 2.5rem), 0)
+            scale(0.87) rotate(0deg);
         }
         /* Loop 1 (0deg -> 360deg) */
         5.15% {
-          transform: translate3d(-4.14rem, calc(46.5dvh - 2.81rem), 0)
+          transform: translate3d(calc(-4.9vw - 2.96rem), calc(46.5dvh - 2.81rem), 0)
             scale(0.78) rotate(45deg);
         }
         7% {
-          transform: translate3d(-5.12rem, calc(43dvh - 4.65rem), 0) scale(0.63)
-            rotate(90deg);
+          transform: translate3d(calc(-7.2vw - 3.6rem), calc(43dvh - 4.65rem), 0)
+            scale(0.63) rotate(90deg);
         }
         8.88% {
-          transform: translate3d(-3.77rem, calc(39.5dvh - 6.49rem), 0)
+          transform: translate3d(calc(-9.69vw - 2.41rem), calc(39.5dvh - 6.49rem), 0)
             scale(0.5) rotate(135deg);
         }
         10.72% {
-          transform: translate3d(-0.75rem, calc(36dvh - 6.8rem), 0) scale(0.44)
-            rotate(180deg);
+          transform: translate3d(calc(-12.26vw + 0.09rem), calc(36dvh - 6.8rem), 0)
+            scale(0.44) rotate(180deg);
         }
         12.57% {
-          transform: translate3d(2.27rem, calc(32.5dvh - 4.94rem), 0)
+          transform: translate3d(calc(-14.96vw + 2.59rem), calc(32.5dvh - 4.94rem), 0)
             scale(0.52) rotate(225deg);
         }
         14.45% {
-          transform: translate3d(3.62rem, calc(29dvh - 1.55rem), 0) scale(0.64)
-            rotate(270deg);
+          transform: translate3d(calc(-17.81vw + 3.8rem), calc(29dvh - 1.55rem), 0)
+            scale(0.64) rotate(270deg);
         }
         16.3% {
-          transform: translate3d(2.64rem, calc(25.5dvh + 1.84rem), 0)
+          transform: translate3d(calc(-20.7vw + 3.2rem), calc(25.5dvh + 1.84rem), 0)
             scale(0.64) rotate(315deg);
         }
         18.15% {
-          transform: translate3d(0, calc(22dvh + 3.7rem), 0) scale(0.53)
-            rotate(360deg);
+          transform: translate3d(calc(-23.68vw + 1.3rem), calc(22dvh + 3.7rem), 0)
+            scale(0.53) rotate(360deg);
         }
-        /* Loop 2 (360deg -> 720deg), spiraling directly into the top dock */
+        /* Loop 2 (360deg -> 720deg), spiraling directly into top-left corner */
         20% {
-          transform: translate3d(-2.17rem, 13.51rem, 0) scale(0.47)
-            rotate(405deg);
+          transform: translate3d(calc(-26.74vw - 0.22rem), 13.51rem, 0)
+            scale(0.47) rotate(405deg);
         }
         21.85% {
-          transform: translate3d(-2.97rem, 10.37rem, 0) scale(0.38)
-            rotate(450deg);
+          transform: translate3d(calc(-29.86vw - 0.67rem), 10.37rem, 0)
+            scale(0.38) rotate(450deg);
         }
         23.73% {
-          transform: translate3d(-1.98rem, 7.34rem, 0) scale(0.3) rotate(495deg);
+          transform: translate3d(calc(-33.11vw + 0.28rem), 7.34rem, 0)
+            scale(0.3) rotate(495deg);
         }
         25.58% {
-          transform: translate3d(0, 5.58rem, 0) scale(0.26) rotate(540deg);
+          transform: translate3d(calc(-36.37vw + 2rem), 5.58rem, 0) scale(0.26)
+            rotate(540deg);
         }
         27.42% {
-          transform: translate3d(1.59rem, 5.18rem, 0) scale(0.29) rotate(585deg);
+          transform: translate3d(calc(-39.67vw + 3.42rem), 5.18rem, 0)
+            scale(0.29) rotate(585deg);
         }
         29.3% {
-          transform: translate3d(1.83rem, 5.22rem, 0) scale(0.34) rotate(630deg);
+          transform: translate3d(calc(-43.09vw + 3.8rem), 5.22rem, 0)
+            scale(0.34) rotate(630deg);
         }
         31.15% {
-          transform: translate3d(0.89rem, 4.53rem, 0) scale(0.33) rotate(675deg);
+          transform: translate3d(calc(-46.52vw + 3.25rem), 4.53rem, 0)
+            scale(0.33) rotate(675deg);
         }
         33% {
-          transform: translate3d(0, 2.4rem, 0) scale(0.26) rotate(720deg);
+          transform: translate3d(calc(-50vw + 2.75rem), 2.4rem, 0) scale(0.24)
+            rotate(720deg);
         }
-        /* Hold in top dock while reading #about */
+        /* Hold in top-left corner while reading #about */
         82% {
-          transform: translate3d(0, 2.4rem, 0) scale(0.26) rotate(720deg);
+          transform: translate3d(calc(-50vw + 2.75rem), 2.4rem, 0) scale(0.24)
+            rotate(720deg);
           animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
         }
         /* Return to original hero placement in bottom #outro viewport */
         100% {
-          transform: translate3d(0, calc(50dvh - 2.5rem), 0) scale(1)
+          transform: translate3d(0rem, calc(50dvh - 2.5rem), 0) scale(1)
             rotate(720deg);
         }
       }
 
       @keyframes command-dock-mobile {
         0% {
+          opacity: 1;
+          visibility: visible;
           transform: translate3d(0, calc(50dvh + 6.75rem), 0) scale(1);
         }
-        25.1% {
-          transform: translate3d(0, 43.6dvh, 0) scale(0.95);
+        18% {
+          opacity: 0;
+          visibility: visible;
+          transform: translate3d(0, calc(50dvh + 4.25rem), 0) scale(0.94);
         }
-        33% {
-          transform: translate3d(0, 5.8rem, 0) scale(0.9);
-        }
+        18.01%,
         82% {
-          transform: translate3d(0, 5.8rem, 0) scale(0.9);
+          opacity: 0;
+          visibility: hidden;
+          transform: translate3d(0, calc(50dvh + 8.5rem), 0) scale(0.94);
+        }
+        82.01% {
+          opacity: 0;
+          visibility: visible;
+          transform: translate3d(0, calc(50dvh + 8.5rem), 0) scale(0.94);
           animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
         }
         100% {
+          opacity: 1;
+          visibility: visible;
           transform: translate3d(0, calc(50dvh + 6.75rem), 0) scale(1);
         }
       }
 
       @keyframes fish-dock-desktop {
         0% {
-          transform: translate3d(0, calc(50dvh - 3.25rem), 0) scale(1)
+          transform: translate3d(0rem, calc(50dvh - 3.25rem), 0) scale(1)
             rotate(0deg);
         }
         /* Lateral swim left straight into Loop 1 */
         4.2% {
-          transform: translate3d(-3.2rem, calc(50dvh - 3.25rem), 0) scale(0.86)
-            rotate(0deg);
+          transform: translate3d(calc(-3.54vw - 2.25rem), calc(50dvh - 3.25rem), 0)
+            scale(0.86) rotate(0deg);
         }
         /* Loop 1 (0deg -> 360deg) */
         6.55% {
-          transform: translate3d(-7.56rem, calc(46.6dvh - 3.65rem), 0)
+          transform: translate3d(calc(-5.9vw - 5.98rem), calc(46.6dvh - 3.65rem), 0)
             scale(0.76) rotate(45deg);
         }
         8.9% {
-          transform: translate3d(-9.68rem, calc(43.2dvh - 6.04rem), 0)
+          transform: translate3d(calc(-8.4vw - 7.44rem), calc(43.2dvh - 6.04rem), 0)
             scale(0.62) rotate(90deg);
         }
         11.3% {
-          transform: translate3d(-8.63rem, calc(39.8dvh - 8.43rem), 0)
+          transform: translate3d(calc(-11.05vw - 5.68rem), calc(39.8dvh - 8.43rem), 0)
             scale(0.49) rotate(135deg);
         }
         13.65% {
-          transform: translate3d(-5.35rem, calc(36.4dvh - 8.82rem), 0)
+          transform: translate3d(calc(-13.73vw - 1.68rem), calc(36.4dvh - 8.82rem), 0)
             scale(0.42) rotate(180deg);
         }
         16% {
-          transform: translate3d(-2.07rem, calc(33dvh - 6.41rem), 0) scale(0.5)
-            rotate(225deg);
+          transform: translate3d(calc(-16.48vw + 2.33rem), calc(33dvh - 6.41rem), 0)
+            scale(0.5) rotate(225deg);
         }
         18.4% {
-          transform: translate3d(-1.02rem, calc(29.6dvh - 2.01rem), 0)
+          transform: translate3d(calc(-19.35vw + 4.15rem), calc(29.6dvh - 2.01rem), 0)
             scale(0.61) rotate(270deg);
         }
         20.75% {
-          transform: translate3d(-3.14rem, calc(26.2dvh + 2.39rem), 0)
+          transform: translate3d(calc(-22.22vw + 2.79rem), calc(26.2dvh + 2.39rem), 0)
             scale(0.61) rotate(315deg);
         }
         23.1% {
-          transform: translate3d(-7.5rem, calc(22.8dvh + 4.8rem), 0) scale(0.5)
-            rotate(360deg);
+          transform: translate3d(calc(-25.14vw - 0.79rem), calc(22.8dvh + 4.8rem), 0)
+            scale(0.5) rotate(360deg);
         }
-        /* Loop 2 (360deg -> 720deg), spiraling directly into the top dock */
+        /* Loop 2 (360deg -> 720deg), spiraling directly into top-left corner */
         25.45% {
-          transform: translate3d(-10.63rem, 14.27rem, 0) scale(0.44)
-            rotate(405deg);
+          transform: translate3d(calc(-28.1vw - 3.13rem), 14.27rem, 0)
+            scale(0.44) rotate(405deg);
         }
         27.8% {
-          transform: translate3d(-12.26rem, 10.79rem, 0) scale(0.35)
-            rotate(450deg);
+          transform: translate3d(calc(-31.11vw - 3.95rem), 10.79rem, 0)
+            scale(0.35) rotate(450deg);
         }
         30.2% {
-          transform: translate3d(-11.87rem, 7.46rem, 0) scale(0.27)
-            rotate(495deg);
+          transform: translate3d(calc(-34.22vw - 2.73rem), 7.46rem, 0)
+            scale(0.27) rotate(495deg);
         }
         32.55% {
-          transform: translate3d(-10.23rem, 5.62rem, 0) scale(0.23)
-            rotate(540deg);
+          transform: translate3d(calc(-37.3vw - 0.27rem), 5.62rem, 0)
+            scale(0.23) rotate(540deg);
         }
         34.9% {
-          transform: translate3d(-8.75rem, 5.39rem, 0) scale(0.26)
-            rotate(585deg);
+          transform: translate3d(calc(-40.41vw + 2.04rem), 5.39rem, 0)
+            scale(0.26) rotate(585deg);
         }
         37.3% {
-          transform: translate3d(-8.43rem, 5.69rem, 0) scale(0.29)
-            rotate(630deg);
+          transform: translate3d(calc(-43.62vw + 3.22rem), 5.69rem, 0)
+            scale(0.29) rotate(630deg);
         }
         39.65% {
-          transform: translate3d(-9.16rem, 5.14rem, 0) scale(0.27)
-            rotate(675deg);
+          transform: translate3d(calc(-46.8vw + 3.33rem), 5.14rem, 0)
+            scale(0.27) rotate(675deg);
         }
         42% {
-          transform: translate3d(-9.75rem, 2.9rem, 0) scale(0.21) rotate(720deg);
+          transform: translate3d(calc(-50vw + 4.1rem), 3.1rem, 0) scale(0.2)
+            rotate(720deg);
         }
-        /* Hold in top dock while reading #about */
+        /* Hold in top-left corner while reading #about */
         77% {
-          transform: translate3d(-9.75rem, 2.9rem, 0) scale(0.21) rotate(720deg);
+          transform: translate3d(calc(-50vw + 4.1rem), 3.1rem, 0) scale(0.2)
+            rotate(720deg);
           animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
         }
         /* Return to original hero placement in bottom #outro viewport */
         100% {
-          transform: translate3d(0, calc(50dvh - 3.25rem), 0) scale(1)
+          transform: translate3d(0rem, calc(50dvh - 3.25rem), 0) scale(1)
             rotate(720deg);
         }
       }
 
       @keyframes command-dock-desktop {
         0% {
+          opacity: 1;
+          visibility: visible;
           transform: translate3d(0, calc(50dvh + 9.75rem), 0) scale(1);
         }
-        30.2% {
-          transform: translate3d(1.98rem, 51dvh, 0) scale(0.95);
+        24% {
+          opacity: 0;
+          visibility: visible;
+          transform: translate3d(0, calc(50dvh + 7rem), 0) scale(0.94);
         }
-        42% {
-          transform: translate3d(2.75rem, 2.9rem, 0) scale(0.9);
-        }
+        24.01%,
         77% {
-          transform: translate3d(2.75rem, 2.9rem, 0) scale(0.9);
+          opacity: 0;
+          visibility: hidden;
+          transform: translate3d(0, calc(50dvh + 11.75rem), 0) scale(0.94);
+        }
+        77.01% {
+          opacity: 0;
+          visibility: visible;
+          transform: translate3d(0, calc(50dvh + 11.75rem), 0) scale(0.94);
           animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
         }
         100% {
+          opacity: 1;
+          visibility: visible;
           transform: translate3d(0, calc(50dvh + 9.75rem), 0) scale(1);
         }
       }
