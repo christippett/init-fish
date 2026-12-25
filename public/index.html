@@ -7,66 +7,666 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>init.fish – Universal shell installer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-      body {
-        background-color: #0ea5e9; /* Sky blue base */
-        background-image: radial-gradient(
-          circle at 50% 50%,
-          #38bdf8 0%,
-          #0284c7 100%
-        );
-        overflow: hidden;
-        margin: 0;
-        -webkit-tap-highlight-color: transparent;
-        min-height: 100vh;
-
-        /* Safe area insets */
-        padding-top: env(safe-area-inset-top);
-        padding-right: env(safe-area-inset-right);
-        padding-bottom: env(safe-area-inset-bottom);
-        padding-left: env(safe-area-inset-left);
-
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
       }
 
+      html {
+        scroll-behavior: smooth;
+        background-color: #082f49;
+      }
+
+      body {
+        background-color: #0ea5e9; /* Sky blue base */
+        background-image: radial-gradient(
+          circle at 50% 42%,
+          #38bdf8 0%,
+          #0284c7 100%
+        );
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        color: #f8fafc;
+        overflow-x: clip;
+        margin: 0;
+        -webkit-tap-highlight-color: transparent;
+        min-height: 100vh;
+        min-height: 100dvh;
+        position: relative;
+      }
+
+      /* Deep ocean & sunlight parallax backdrop layers */
+      #ocean-depth {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          180deg,
+          #0369a1 0%,
+          #075985 38%,
+          #0c4a6e 72%,
+          #082f49 100%
+        );
+        opacity: 0;
+      }
+
+      #surface-rays {
+        position: fixed;
+        inset: -10vh -10vw 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.45;
+        background:
+          conic-gradient(
+            from 155deg at 32% -10%,
+            transparent 0deg,
+            rgba(224, 242, 254, 0.22) 8deg,
+            transparent 18deg,
+            transparent 26deg,
+            rgba(224, 242, 254, 0.16) 34deg,
+            transparent 46deg
+          ),
+          conic-gradient(
+            from 165deg at 72% -12%,
+            transparent 0deg,
+            rgba(186, 230, 253, 0.18) 10deg,
+            transparent 22deg
+          );
+        -webkit-mask-image: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.95) 0%,
+          rgba(0, 0, 0, 0.35) 48%,
+          transparent 82%
+        );
+        mask-image: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.95) 0%,
+          rgba(0, 0, 0, 0.35) 48%,
+          transparent 82%
+        );
+      }
+
       #github {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 50;
+        width: 5rem;
+        height: 5rem;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+        background: rgba(255, 255, 255, 0.1);
         clip-path: polygon(100% 0, 0 0, 100% 100%);
+        transition: background-color 0.2s ease-in-out;
       }
 
-      /* Command Bar Styling */
-      #command-bar {
-        transition: transform 0.1s ease-out;
+      #github:hover {
+        background: rgba(255, 255, 255, 0.2);
       }
 
-      /* Glassmorphism */
-      .glass-panel {
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+      #github img {
+        display: block;
+        width: 26%;
+        height: 26%;
+        margin: 0.875rem;
       }
 
-      /* Bubble Animation */
+      /* Ambient Bubble Planes */
+      .bubble-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
       .bubble {
         position: absolute;
         background: rgba(255, 255, 255, 0.2);
         border-radius: 50%;
-        bottom: -50px;
+        bottom: -60px;
         animation: rise 10s infinite ease-in;
         pointer-events: none;
       }
 
+      .bubble-far {
+        background: rgba(224, 242, 254, 0.12);
+      }
+
+      /* Frosted backdrop behind the docked header (activated with scroll-driven animation) */
+      #dock-backdrop {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: calc(env(safe-area-inset-top) + 8.5rem);
+        z-index: 25;
+        pointer-events: none;
+        opacity: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(3, 105, 161, 0.88) 0%,
+          rgba(7, 89, 133, 0.72) 76%,
+          rgba(7, 89, 133, 0) 100%
+        );
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        -webkit-mask-image: linear-gradient(
+          180deg,
+          #000 0%,
+          #000 72%,
+          transparent 100%
+        );
+        mask-image: linear-gradient(
+          180deg,
+          #000 0%,
+          #000 72%,
+          transparent 100%
+        );
+      }
+
+      /* Full-Viewport Hero (no z-index so fixed children share root stacking context) */
+      #hero {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        user-select: none;
+        -webkit-user-select: none;
+
+        /* Safe area insets */
+        padding-top: env(safe-area-inset-top);
+        padding-right: env(safe-area-inset-right);
+        padding-bottom: calc(env(safe-area-inset-bottom) + 2.5rem);
+        padding-left: env(safe-area-inset-left);
+      }
+
+      #fish-dock {
+        position: relative;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: center center;
+        will-change: transform;
+      }
+
       /* Fish Floating Animation */
       #fish-container {
+        position: relative;
+        z-index: 10;
+        width: min(16rem, 48dvh);
+        height: min(16rem, 48dvh);
         animation: float 6s ease-in-out infinite;
         transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      #fish-container > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
       }
 
       .pupil,
       .pupil-shine {
         transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         will-change: transform;
+      }
+
+      /* Command Bar */
+      #command-bar {
+        position: relative;
+        z-index: 31;
+        transform-origin: center center;
+        will-change: transform;
+        pointer-events: auto;
+      }
+
+      .command-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 1rem;
+        padding: 0.375rem;
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.12),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .command-box:hover {
+        background: rgba(255, 255, 255, 0.26);
+      }
+
+      #copy-input {
+        background: transparent;
+        border: none;
+        color: #fff;
+        padding: 0.25rem 1rem 0.25rem 0.75rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      #copy-input:focus {
+        outline: none;
+      }
+
+      #copy-input::selection {
+        background: rgba(0, 0, 0, 0.3);
+        color: #fff;
+      }
+
+      #copy-btn {
+        background: rgba(255, 255, 255, 0.12);
+        border: none;
+        color: #fff;
+        padding: 0.625rem;
+        border-radius: 0.75rem;
+        flex-shrink: 0;
+        margin-right: 0.25rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        transition:
+          color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+          background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      #copy-btn:hover {
+        color: #0369a1;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      #copy-btn svg {
+        display: block;
+        width: 1rem;
+        height: 1rem;
+      }
+
+      #copy-feedback {
+        position: absolute;
+        top: calc(100% + 0.6rem);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0f172a;
+        color: #fff;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 700;
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.5rem;
+        box-shadow:
+          0 10px 15px -3px rgba(0, 0, 0, 0.18),
+          0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        opacity: 0;
+        transition:
+          opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+          transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      /* Subtle scroll cue at bottom of hero viewport */
+      #scroll-cue {
+        position: absolute;
+        bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        color: rgba(255, 255, 255, 0.72);
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: color 0.2s ease;
+        animation: nudge 2.6s ease-in-out infinite;
+      }
+
+      #scroll-cue:hover,
+      #scroll-cue:focus-visible {
+        color: #fff;
+        outline: none;
+      }
+
+      #scroll-cue svg {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+
+      /* Below-the-fold About Section */
+      #about {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding:
+          calc(env(safe-area-inset-top) + 16.5rem)
+          max(1.25rem, env(safe-area-inset-right))
+          calc(env(safe-area-inset-bottom) + 4rem)
+          max(1.25rem, env(safe-area-inset-left));
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      .about-inner {
+        width: 100%;
+        max-width: 56rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+      }
+
+      .about-intro {
+        text-align: center;
+        max-width: 42rem;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      .about-intro h2 {
+        margin: 0;
+        font-size: clamp(1.85rem, 1.35rem + 2.2vw, 3rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        color: #fff;
+        text-wrap: balance;
+        text-shadow: 0 4px 20px rgba(8, 47, 73, 0.25);
+      }
+
+      .about-lead {
+        margin: 0;
+        font-size: clamp(1rem, 0.94rem + 0.35vw, 1.15rem);
+        line-height: 1.68;
+        color: rgba(240, 249, 255, 0.92);
+        text-wrap: pretty;
+      }
+
+      .about-lead strong {
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .about-lead code,
+      .feature-card code,
+      .platforms-note code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        background: rgba(8, 47, 73, 0.36);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 0.1em 0.42em;
+        border-radius: 0.375rem;
+        color: #e0f2fe;
+      }
+
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 1.125rem;
+        box-shadow:
+          0 20px 40px -15px rgba(8, 47, 73, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .feature-card {
+        padding: 1.35rem 1.45rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .feature-card:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.32);
+      }
+
+      .feature-icon {
+        width: 2.15rem;
+        height: 2.15rem;
+        border-radius: 0.625rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #e0f2fe;
+        margin-bottom: 0.2rem;
+      }
+
+      .feature-icon svg {
+        width: 1.15rem;
+        height: 1.15rem;
+      }
+
+      .feature-card h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 650;
+        color: #fff;
+        letter-spacing: -0.01em;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 0.94rem;
+        line-height: 1.6;
+        color: rgba(224, 242, 254, 0.9);
+        text-wrap: pretty;
+      }
+
+      .platforms-card {
+        padding: 1.35rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .platforms-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .platforms-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(186, 230, 253, 0.95);
+        margin: 0;
+      }
+
+      .pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .pill-list li {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #fff;
+        padding: 0.28rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(8, 47, 73, 0.34);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .platforms-note code {
+        display: inline-block;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        vertical-align: middle;
+      }
+
+      .platforms-note {
+        margin: 0;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 0.88rem;
+        line-height: 1.6;
+        color: rgba(224, 242, 254, 0.88);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .platforms-note-item {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .about-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 0.25rem;
+        font-size: 0.85rem;
+        color: rgba(186, 230, 253, 0.86);
+      }
+
+      .about-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .about-links a {
+        color: #e0f2fe;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(224, 242, 254, 0.35);
+        padding-bottom: 1px;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .about-links a:hover,
+      .about-links a:focus-visible {
+        color: #fff;
+        border-color: #fff;
+        outline: none;
+      }
+
+      @media (max-width: 480px) {
+        .platforms-note code {
+          font-size: 0.76rem;
+        }
+      }
+
+      @media (max-width: 380px) {
+        #copy-input {
+          font-size: 0.78rem;
+          padding-right: 0.65rem;
+        }
+      }
+
+      @media (min-width: 640px) {
+        .feature-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1.15rem;
+        }
+      }
+
+      @media (min-width: 768px) {
+        #github {
+          width: 6rem;
+          height: 6rem;
+        }
+
+        #github img {
+          width: 25%;
+          height: 25%;
+          margin: 1rem;
+        }
+
+        #dock-backdrop {
+          height: calc(env(safe-area-inset-top) + 6rem);
+        }
+
+        #fish-container {
+          width: min(24rem, 56dvh);
+          height: min(24rem, 56dvh);
+        }
+
+        #about {
+          padding-top: calc(env(safe-area-inset-top) + 13.5rem);
+        }
       }
 
       @keyframes rise {
@@ -92,6 +692,647 @@
           transform: translateY(-20px);
         }
       }
+
+      @keyframes nudge {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(6px);
+        }
+      }
+
+      /* Full-viewport Outro stage at bottom of page (activated with scroll-driven animation) */
+      #outro {
+        display: none;
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        pointer-events: none;
+      }
+
+      #outro::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 50% 48%,
+          rgba(56, 189, 248, 0.22) 0%,
+          rgba(2, 132, 199, 0.08) 42%,
+          transparent 72%
+        );
+        pointer-events: none;
+      }
+
+      #top-cue {
+        position: absolute;
+        bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.68);
+        text-decoration: none;
+        pointer-events: auto;
+        transition: color 0.2s ease;
+        animation: nudge-up 2.6s ease-in-out infinite;
+      }
+
+      #top-cue:hover,
+      #top-cue:focus-visible {
+        color: #fff;
+        outline: none;
+      }
+
+      #top-cue svg {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+
+      @keyframes nudge-up {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(-6px);
+        }
+      }
+
+      /* =========================================================
+         Pure CSS Scroll-Driven Animations (No JS scroll observer)
+         ========================================================= */
+      @supports (animation-timeline: view()) and (timeline-scope: --hero-tl) {
+        @media (prefers-reduced-motion: no-preference) {
+          body {
+            timeline-scope: --hero-tl, --outro-tl;
+          }
+
+          #hero {
+            view-timeline: --hero-tl block;
+          }
+
+          #outro {
+            display: block;
+            view-timeline: --outro-tl block;
+          }
+
+          #dock-backdrop {
+            display: block;
+            animation-name: dock-backdrop-in, dock-backdrop-out;
+            animation-duration: auto, auto;
+            animation-timing-function: linear, linear;
+            animation-fill-mode: both, forwards;
+            animation-timeline: --hero-tl, --outro-tl;
+            animation-range: exit 68% exit 112%, entry 42% entry 72%;
+          }
+
+          #ocean-depth {
+            animation: ocean-darken linear both;
+            animation-timeline: --hero-tl;
+            animation-range: exit 0% exit 95%;
+          }
+
+          #surface-rays {
+            animation: rays-parallax linear both;
+            animation-timeline: --hero-tl;
+            animation-range: exit 0% exit 100%;
+          }
+
+          #bubbles-far {
+            animation: bubbles-far-parallax linear both;
+            animation-timeline: scroll(root block);
+          }
+
+          #bubbles-near {
+            animation: bubbles-near-parallax linear both;
+            animation-timeline: scroll(root block);
+          }
+
+          /* Mobile: fish shrinks & docks top-center, command bar tucks beneath,
+             then both return to original placement in the bottom #outro viewport */
+          #fish-dock {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            pointer-events: none;
+            animation-name: fish-dock-mobile, fish-return-mobile;
+            animation-duration: auto, auto;
+            animation-timing-function: linear, linear;
+            animation-fill-mode: both, forwards;
+            animation-timeline: --hero-tl, --outro-tl;
+            animation-range: exit 0% exit 112%, entry 40% entry 100%;
+          }
+
+          #command-bar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            animation-name: command-dock-mobile, command-return-mobile;
+            animation-duration: auto, auto;
+            animation-timing-function: linear, linear;
+            animation-fill-mode: both, forwards;
+            animation-timeline: --hero-tl, --outro-tl;
+            animation-range: exit 0% exit 112%, entry 40% entry 100%;
+          }
+
+          #scroll-cue {
+            animation: scroll-cue-out linear both;
+            animation-timeline: --hero-tl;
+            animation-range: exit 0% exit 18%;
+          }
+
+          /* Staggered reveal + parallax lift for About section */
+          .about-intro {
+            animation: reveal-lift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 28%;
+          }
+
+          .feature-card:nth-child(1) {
+            animation: reveal-lift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 26%;
+          }
+
+          .feature-card:nth-child(2) {
+            animation: reveal-lift linear both;
+            animation-timeline: view();
+            animation-range: entry 6% cover 32%;
+          }
+
+          .feature-card:nth-child(3) {
+            animation: reveal-lift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 26%;
+          }
+
+          .feature-card:nth-child(4) {
+            animation: reveal-lift linear both;
+            animation-timeline: view();
+            animation-range: entry 6% cover 32%;
+          }
+
+          .platforms-card {
+            animation: reveal-lift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 24%;
+          }
+
+          .about-footer {
+            animation: reveal-soft linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 18%;
+          }
+
+          /* Desktop: fish glides up-left & resizes beside command bar,
+             then both return to original placement in the bottom #outro viewport */
+          @media (min-width: 768px) {
+            #fish-dock {
+              animation-name: fish-dock-desktop, fish-return-desktop;
+            }
+
+            #command-bar {
+              animation-name: command-dock-desktop, command-return-desktop;
+            }
+          }
+        }
+      }
+
+      @keyframes ocean-darken {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes rays-parallax {
+        from {
+          transform: translateY(0) scale(1);
+          opacity: 0.48;
+        }
+        to {
+          transform: translateY(-20vh) scale(1.08);
+          opacity: 0.1;
+        }
+      }
+
+      @keyframes bubbles-far-parallax {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-14vh);
+        }
+      }
+
+      @keyframes bubbles-near-parallax {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-38vh);
+        }
+      }
+
+      @keyframes dock-backdrop-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes dock-backdrop-out {
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+
+      @keyframes scroll-cue-out {
+        from {
+          opacity: 0.78;
+          transform: translateX(-50%) translateY(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateX(-50%) translateY(18px);
+          pointer-events: none;
+        }
+      }
+
+      /* Lateral swim-left entry, then double rollercoaster loop-de-loop:
+         nose leads tangent around two circles (← _O_ _o_), dipping smaller at
+         each apex for depth and growing back on the follow-through, finishing
+         right in the top dock at 720deg. */
+      @keyframes fish-dock-mobile {
+        0% {
+          transform: translate(-50%, calc(50dvh - 50% - 2.5rem)) scale(1)
+            rotate(0deg);
+        }
+        /* Lateral swim left at hero height straight into Loop 1 */
+        10% {
+          transform: translate(
+              calc(-50% - 1.5rem),
+              calc(50dvh - 50% - 2.5rem)
+            )
+            scale(0.87) rotate(0deg);
+        }
+        /* Loop 1 (0deg -> 360deg) */
+        15.6% {
+          transform: translate(
+              calc(-50% - 4.14rem),
+              calc(46.5dvh - 50% - 2.81rem)
+            )
+            scale(0.78) rotate(45deg);
+        }
+        21.2% {
+          transform: translate(
+              calc(-50% - 5.12rem),
+              calc(43dvh - 50% - 4.65rem)
+            )
+            scale(0.63) rotate(90deg);
+        }
+        26.9% {
+          transform: translate(
+              calc(-50% - 3.77rem),
+              calc(39.5dvh - 50% - 6.49rem)
+            )
+            scale(0.5) rotate(135deg);
+        }
+        32.5% {
+          transform: translate(
+              calc(-50% - 0.75rem),
+              calc(36dvh - 50% - 6.8rem)
+            )
+            scale(0.44) rotate(180deg);
+        }
+        38.1% {
+          transform: translate(
+              calc(-50% + 2.27rem),
+              calc(32.5dvh - 50% - 4.94rem)
+            )
+            scale(0.52) rotate(225deg);
+        }
+        43.8% {
+          transform: translate(
+              calc(-50% + 3.62rem),
+              calc(29dvh - 50% - 1.55rem)
+            )
+            scale(0.64) rotate(270deg);
+        }
+        49.4% {
+          transform: translate(
+              calc(-50% + 2.64rem),
+              calc(25.5dvh - 50% + 1.84rem)
+            )
+            scale(0.64) rotate(315deg);
+        }
+        55% {
+          transform: translate(-50%, calc(22dvh - 50% + 3.7rem)) scale(0.53)
+            rotate(360deg);
+        }
+        /* Loop 2 (360deg -> 720deg), spiraling directly into the top dock */
+        60.6% {
+          transform: translate(calc(-50% - 2.17rem), calc(13.51rem - 50%))
+            scale(0.47) rotate(405deg);
+        }
+        66.2% {
+          transform: translate(calc(-50% - 2.97rem), calc(10.37rem - 50%))
+            scale(0.38) rotate(450deg);
+        }
+        71.9% {
+          transform: translate(calc(-50% - 1.98rem), calc(7.34rem - 50%))
+            scale(0.3) rotate(495deg);
+        }
+        77.5% {
+          transform: translate(-50%, calc(5.58rem - 50%)) scale(0.26)
+            rotate(540deg);
+        }
+        83.1% {
+          transform: translate(calc(-50% + 1.59rem), calc(5.18rem - 50%))
+            scale(0.29) rotate(585deg);
+        }
+        88.8% {
+          transform: translate(calc(-50% + 1.83rem), calc(5.22rem - 50%))
+            scale(0.34) rotate(630deg);
+        }
+        94.4% {
+          transform: translate(calc(-50% + 0.89rem), calc(4.53rem - 50%))
+            scale(0.33) rotate(675deg);
+        }
+        100% {
+          transform: translate(
+              -50%,
+              calc(env(safe-area-inset-top) + 2.4rem - 50%)
+            )
+            scale(0.26) rotate(720deg);
+        }
+      }
+
+      @keyframes command-dock-mobile {
+        0% {
+          transform: translate(-50%, calc(50dvh - 50% + 6.75rem)) scale(1);
+        }
+        76% {
+          transform: translate(-50%, calc(43.6dvh - 50%)) scale(0.95);
+        }
+        100% {
+          transform: translate(
+              -50%,
+              calc(env(safe-area-inset-top) + 5.8rem - 50%)
+            )
+            scale(0.9);
+        }
+      }
+
+      @keyframes fish-dock-desktop {
+        0% {
+          transform: translate(-50%, calc(50dvh - 50% - 3.25rem)) scale(1)
+            rotate(0deg);
+        }
+        /* Lateral swim left at hero height straight into Loop 1 */
+        10% {
+          transform: translate(
+              calc(-50% - 3.2rem),
+              calc(50dvh - 50% - 3.25rem)
+            )
+            scale(0.86) rotate(0deg);
+        }
+        /* Loop 1 (0deg -> 360deg) */
+        15.6% {
+          transform: translate(
+              calc(-50% - 7.56rem),
+              calc(46.6dvh - 50% - 3.65rem)
+            )
+            scale(0.76) rotate(45deg);
+        }
+        21.2% {
+          transform: translate(
+              calc(-50% - 9.68rem),
+              calc(43.2dvh - 50% - 6.04rem)
+            )
+            scale(0.62) rotate(90deg);
+        }
+        26.9% {
+          transform: translate(
+              calc(-50% - 8.63rem),
+              calc(39.8dvh - 50% - 8.43rem)
+            )
+            scale(0.49) rotate(135deg);
+        }
+        32.5% {
+          transform: translate(
+              calc(-50% - 5.35rem),
+              calc(36.4dvh - 50% - 8.82rem)
+            )
+            scale(0.42) rotate(180deg);
+        }
+        38.1% {
+          transform: translate(
+              calc(-50% - 2.07rem),
+              calc(33dvh - 50% - 6.41rem)
+            )
+            scale(0.5) rotate(225deg);
+        }
+        43.8% {
+          transform: translate(
+              calc(-50% - 1.02rem),
+              calc(29.6dvh - 50% - 2.01rem)
+            )
+            scale(0.61) rotate(270deg);
+        }
+        49.4% {
+          transform: translate(
+              calc(-50% - 3.14rem),
+              calc(26.2dvh - 50% + 2.39rem)
+            )
+            scale(0.61) rotate(315deg);
+        }
+        55% {
+          transform: translate(
+              calc(-50% - 7.5rem),
+              calc(22.8dvh - 50% + 4.8rem)
+            )
+            scale(0.5) rotate(360deg);
+        }
+        /* Loop 2 (360deg -> 720deg), spiraling directly into the top dock */
+        60.6% {
+          transform: translate(calc(-50% - 10.63rem), calc(14.27rem - 50%))
+            scale(0.44) rotate(405deg);
+        }
+        66.2% {
+          transform: translate(calc(-50% - 12.26rem), calc(10.79rem - 50%))
+            scale(0.35) rotate(450deg);
+        }
+        71.9% {
+          transform: translate(calc(-50% - 11.87rem), calc(7.46rem - 50%))
+            scale(0.27) rotate(495deg);
+        }
+        77.5% {
+          transform: translate(calc(-50% - 10.23rem), calc(5.62rem - 50%))
+            scale(0.23) rotate(540deg);
+        }
+        83.1% {
+          transform: translate(calc(-50% - 8.75rem), calc(5.39rem - 50%))
+            scale(0.26) rotate(585deg);
+        }
+        88.8% {
+          transform: translate(calc(-50% - 8.43rem), calc(5.69rem - 50%))
+            scale(0.29) rotate(630deg);
+        }
+        94.4% {
+          transform: translate(calc(-50% - 9.16rem), calc(5.14rem - 50%))
+            scale(0.27) rotate(675deg);
+        }
+        100% {
+          transform: translate(
+              calc(-50% - 9.75rem),
+              calc(env(safe-area-inset-top) + 2.9rem - 50%)
+            )
+            scale(0.21) rotate(720deg);
+        }
+      }
+
+      @keyframes command-dock-desktop {
+        0% {
+          transform: translate(-50%, calc(50dvh - 50% + 9.75rem)) scale(1);
+        }
+        72% {
+          transform: translate(calc(-50% + 1.98rem), calc(51dvh - 50%))
+            scale(0.95);
+        }
+        100% {
+          transform: translate(
+              calc(-50% + 2.75rem),
+              calc(env(safe-area-inset-top) + 2.9rem - 50%)
+            )
+            scale(0.9);
+        }
+      }
+
+      /* Return keyframes: glide smoothly back from top dock to original
+         centered hero placement as #outro enters at the bottom of the page. */
+      @keyframes fish-return-mobile {
+        from {
+          transform: translate(
+              -50%,
+              calc(env(safe-area-inset-top) + 2.4rem - 50%)
+            )
+            scale(0.26) rotate(0deg);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+        }
+        to {
+          transform: translate(-50%, calc(50dvh - 50% - 2.5rem)) scale(1)
+            rotate(0deg);
+        }
+      }
+
+      @keyframes command-return-mobile {
+        from {
+          transform: translate(
+              -50%,
+              calc(env(safe-area-inset-top) + 5.8rem - 50%)
+            )
+            scale(0.9);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+        }
+        to {
+          transform: translate(-50%, calc(50dvh - 50% + 6.75rem)) scale(1);
+        }
+      }
+
+      @keyframes fish-return-desktop {
+        from {
+          transform: translate(
+              calc(-50% - 9.75rem),
+              calc(env(safe-area-inset-top) + 2.9rem - 50%)
+            )
+            scale(0.21) rotate(0deg);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+        }
+        to {
+          transform: translate(-50%, calc(50dvh - 50% - 3.25rem)) scale(1)
+            rotate(0deg);
+        }
+      }
+
+      @keyframes command-return-desktop {
+        from {
+          transform: translate(
+              calc(-50% + 2.75rem),
+              calc(env(safe-area-inset-top) + 2.9rem - 50%)
+            )
+            scale(0.9);
+          animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+        }
+        to {
+          transform: translate(-50%, calc(50dvh - 50% + 9.75rem)) scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        #fish-container > svg.copy-flip {
+          transform-origin: 50% 30%;
+          will-change: transform, scale;
+          animation:
+            copy-somersault 0.8s cubic-bezier(0.42, 0, 0.2, 1) 1,
+            copy-somersault-depth 0.8s cubic-bezier(0.45, 0, 0.55, 1) 1;
+        }
+      }
+
+      @keyframes copy-somersault {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes copy-somersault-depth {
+        0%,
+        100% {
+          scale: 1;
+        }
+        50% {
+          scale: 0.84;
+        }
+      }
+
+      @keyframes reveal-lift {
+        from {
+          opacity: 0;
+          transform: translateY(2.25rem) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes reveal-soft {
+        from {
+          opacity: 0;
+          transform: translateY(1rem);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
     </style>
     <!-- Privacy-friendly analytics by Plausible -->
     <script
@@ -112,66 +1353,116 @@
       plausible.init();
     </script>
   </head>
-  <body
-    class="h-screen w-screen flex items-center justify-center relative select-none"
-  >
+  <body>
     <a
       id="github"
-      class="z-50 transition-colors duration-200 bg-white/10 hover:bg-white/20 ease-in-out fixed flex items-start justify-end top-0 right-0 h-24 w-24"
       href="https://github.com/christippett/init-fish"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="View init-fish on GitHub"
     >
-      <img class="w-1/4 h-1/4 m-4" src="github.svg" alt="" aria-hidden="true" />
+      <img src="github.svg" alt="" aria-hidden="true" />
     </a>
 
-    <!-- Ambient Bubbles -->
-    <div
-      class="bubble"
-      style="
-        width: 40px;
-        height: 40px;
-        left: 10%;
-        animation-duration: 8s;
-        animation-delay: 0s;
-      "
-    ></div>
-    <div
-      class="bubble"
-      style="
-        width: 20px;
-        height: 20px;
-        left: 30%;
-        animation-duration: 12s;
-        animation-delay: 2s;
-      "
-    ></div>
-    <div
-      class="bubble"
-      style="
-        width: 60px;
-        height: 60px;
-        left: 70%;
-        animation-duration: 7s;
-        animation-delay: 1s;
-      "
-    ></div>
-    <div
-      class="bubble"
-      style="
-        width: 30px;
-        height: 30px;
-        left: 85%;
-        animation-duration: 10s;
-        animation-delay: 4s;
-      "
-    ></div>
+    <!-- Atmospheric Parallax Layers -->
+    <div id="ocean-depth" aria-hidden="true"></div>
+    <div id="surface-rays" aria-hidden="true"></div>
 
-    <div
-      id="fish-container"
-      class="-mt-24 lg:-mt-36 relative z-10 w-64 h-64 md:w-96 md:h-96"
-    >
+    <!-- Ambient Bubbles (Far & Near Parallax Planes) -->
+    <div id="bubbles-far" class="bubble-layer" aria-hidden="true">
+      <div
+        class="bubble bubble-far"
+        style="
+          width: 14px;
+          height: 14px;
+          left: 18%;
+          animation-duration: 16s;
+          animation-delay: 1s;
+        "
+      ></div>
+      <div
+        class="bubble bubble-far"
+        style="
+          width: 18px;
+          height: 18px;
+          left: 52%;
+          animation-duration: 19s;
+          animation-delay: 4s;
+        "
+      ></div>
+      <div
+        class="bubble bubble-far"
+        style="
+          width: 12px;
+          height: 12px;
+          left: 78%;
+          animation-duration: 15s;
+          animation-delay: 6s;
+        "
+      ></div>
+      <div
+        class="bubble bubble-far"
+        style="
+          width: 24px;
+          height: 24px;
+          left: 92%;
+          animation-duration: 21s;
+          animation-delay: 2s;
+        "
+      ></div>
+    </div>
+
+    <div id="bubbles-near" class="bubble-layer" aria-hidden="true">
+      <div
+        class="bubble"
+        style="
+          width: 40px;
+          height: 40px;
+          left: 10%;
+          animation-duration: 8s;
+          animation-delay: 0s;
+        "
+      ></div>
+      <div
+        class="bubble"
+        style="
+          width: 20px;
+          height: 20px;
+          left: 30%;
+          animation-duration: 12s;
+          animation-delay: 2s;
+        "
+      ></div>
+      <div
+        class="bubble"
+        style="
+          width: 60px;
+          height: 60px;
+          left: 70%;
+          animation-duration: 7s;
+          animation-delay: 1s;
+        "
+      ></div>
+      <div
+        class="bubble"
+        style="
+          width: 30px;
+          height: 30px;
+          left: 85%;
+          animation-duration: 10s;
+          animation-delay: 4s;
+        "
+      ></div>
+    </div>
+
+    <!-- Frosted backdrop behind docked fish & command bar -->
+    <div id="dock-backdrop" aria-hidden="true"></div>
+
+    <main>
+      <!-- Full-Viewport Hero -->
+      <section id="hero" aria-label="init.fish installer">
+        <div id="fish-dock">
+          <div id="fish-container">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         xml:space="preserve"
@@ -182,7 +1473,6 @@
           stroke-miterlimit: 2;
         "
         viewBox="0 0 280 230"
-        class="w-full h-full drop-shadow-2xl"
       >
         <path d="M0 0h280v230H0z" style="fill: none" />
         <path
@@ -388,55 +1678,242 @@
             <stop offset="1" style="stop-color: #98c0e1; stop-opacity: 1" />
           </radialGradient>
         </defs>
-      </svg>
-    </div>
+          </svg>
+          </div>
+        </div>
 
-    <!-- Command Copy Bar -->
-    <div
-      id="command-bar"
-      class="fixed -mb-8 bottom-4 portrait:bottom-1/4 md:bottom-1/4 z-20"
-    >
-      <div
-        class="relative flex items-center bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl p-1.5 shadow-xl hover:bg-white/25 transition-colors"
-      >
-        <!-- Command Input -->
-        <span
-          type="text"
-          role="textbox"
-          id="copy-input"
-          class="w-content bg-transparent border-none text-white placeholder-white/50 pl-3 pr-4 py-1 text-sm font-mono focus:outline-none focus:ring-0 cursor-pointer selection:bg-black/30 selection:text-white font-medium"
-          >curl -fsSL init.fish | sh</span
-        >
+        <!-- Command Copy Bar -->
+        <div id="command-bar">
+          <div class="command-box">
+            <!-- Command Input -->
+            <span type="text" role="textbox" id="copy-input"
+              >curl -fsSL init.fish | sh</span
+            >
 
-        <!-- Copy Button -->
-        <button
-          id="copy-btn"
-          class="bg-white/10 text-white hover:text-blue-600 p-2.5 rounded-xl transition-colors shrink-0 mr-1 shadow-sm group"
-          aria-label="Copy to clipboard"
-        >
-          <!-- Copy Icon -->
+            <!-- Copy Button -->
+            <button id="copy-btn" aria-label="Copy to clipboard">
+              <!-- Copy Icon -->
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                <path
+                  d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"
+                />
+              </svg>
+            </button>
+
+            <!-- Tooltip -->
+            <div id="copy-feedback">Copied!</div>
+          </div>
+        </div>
+
+        <!-- Subtle scroll cue -->
+        <a id="scroll-cue" href="#about" aria-label="Scroll to learn more">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="h-4 w-4"
-            viewBox="0 0 20 20"
-            fill="currentColor"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
-            <path
-              d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"
-            />
+            <path d="m6 9 6 6 6-6" />
           </svg>
-        </button>
+        </a>
+      </section>
 
-        <!-- Tooltip -->
-        <div
-          id="copy-feedback"
-          class="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow-lg opacity-0 transition-opacity duration-200 pointer-events-none whitespace-nowrap"
-        >
-          Copied!
+      <!-- Below-the-fold About Section -->
+      <section id="about" aria-labelledby="about-heading">
+        <div class="about-inner">
+          <header class="about-intro">
+            <span class="eyebrow">About init.fish</span>
+            <h2 id="about-heading">
+              One command. Any machine. Fish ready.
+            </h2>
+            <p class="about-lead">
+              <strong>init.fish</strong> is a universal POSIX
+              <code>sh</code> installer for Fish shell. Pipe it straight into
+              your terminal and it detects your OS, uses your native package
+              manager, and installs or upgrades Fish 4.x.
+            </p>
+            <p class="about-lead">
+              Setting up a fresh laptop, container, or VPS shouldn't mean
+              looking up which PPA, signing key, or package flag a distro needs
+              today—then remembering to update <code>/etc/shells</code> and run
+              <code>chsh</code>. init.fish handles the boring parts in seconds
+              so you can get straight to work.
+            </p>
+          </header>
+
+          <div class="feature-grid">
+            <article class="glass-panel feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="20" height="14" x="2" y="3" rx="2" />
+                  <path d="M8 21h8" />
+                  <path d="M12 17v4" />
+                </svg>
+              </div>
+              <h3>Native package managers</h3>
+              <p>
+                Automatically detects macOS and Linux and installs via the
+                system package manager you already trust—no mystery binaries.
+              </p>
+            </article>
+
+            <article class="glass-panel feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 3v12" />
+                  <path d="m8 11 4 4 4-4" />
+                  <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" />
+                </svg>
+              </div>
+              <h3>Modern Fish 4.x</h3>
+              <p>
+                Configures the official Fish release repository on Debian and
+                Ubuntu instead of leaving you on old distro defaults, and offers
+                in-place upgrades.
+              </p>
+            </article>
+
+            <article class="glass-panel feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m4 17 6-6-6-6" />
+                  <path d="M12 19h8" />
+                </svg>
+              </div>
+              <h3>Clean shell setup</h3>
+              <p>
+                Creates <code>~/.config/fish/config.fish</code>, registers Fish
+                in <code>/etc/shells</code>, and optionally switches your
+                default shell.
+              </p>
+            </article>
+
+            <article class="glass-panel feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <h3>Portable &amp; idempotent</h3>
+              <p>
+                Written in plain POSIX <code>sh</code> so it runs before you
+                have Fish or Bash extras. Safe to re-run, with
+                <code>-y</code> / <code>--yes</code> for scripts and dotfiles.
+              </p>
+            </article>
+          </div>
+
+          <div class="glass-panel platforms-card">
+            <div class="platforms-row">
+              <p class="platforms-label">Supported package managers</p>
+              <ul class="pill-list" aria-label="Supported package managers">
+                <li>brew</li>
+                <li>port</li>
+                <li>apt</li>
+                <li>dnf</li>
+                <li>yum</li>
+                <li>pacman</li>
+                <li>apk</li>
+                <li>zypper</li>
+              </ul>
+            </div>
+            <p class="platforms-note">
+              <span class="platforms-note-item">
+                Non-interactive setup:
+                <code>curl -fsSL init.fish | sh -s -- -y</code>
+              </span>
+              <span class="platforms-note-item">
+                Inspect anytime via
+                <code>curl -fsSL init.fish</code>
+              </span>
+            </p>
+          </div>
+
+          <footer class="about-footer">
+            <span>
+              Open source &middot; Built for quick, repeatable Fish setups.
+            </span>
+            <nav class="about-links" aria-label="Project links">
+              <a
+                href="https://github.com/christippett/init-fish/blob/main/install.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View install.sh
+              </a>
+              <a
+                href="https://fishshell.com/docs/current/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Fish docs
+              </a>
+              <a href="#hero">Back to top &uarr;</a>
+            </nav>
+          </footer>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <!-- Bottom Full-Viewport Outro (fish & command bar return home) -->
+      <section id="outro" aria-label="Return to installer">
+        <a id="top-cue" href="#hero" aria-label="Back to top">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m18 15-6-6-6 6" />
+          </svg>
+        </a>
+      </section>
+    </main>
 
     <script>
       // --- COPY FUNCTIONALITY ---
@@ -489,13 +1966,14 @@
         if (success) {
           showFeedback();
           triggerSurprise(e); // Fish gets surprised when you copy!
+          triggerSomersault();
         }
         plausible("copy");
       }
 
       function showFeedback() {
         feedback.style.opacity = "1";
-        feedback.style.transform = "translate(-50%, -5px)"; // Little jump up
+        feedback.style.transform = "translate(-50%, 5px)"; // Little drop down
 
         setTimeout(() => {
           feedback.style.opacity = "0";
@@ -575,9 +2053,23 @@
 
       // --- GOBBLE GOBBLE GOBBLE ---
       const fishContainer = document.getElementById("fish-container");
+      const fishSvg = document.querySelector("#fish-container > svg");
       const smile = document.getElementById("mouth-smile");
       const surpriseMouth = document.getElementById("mouth-surprise");
       let surpriseTimer;
+
+      window.triggerSomersault = function triggerSomersault() {
+        if (!fishSvg) return;
+        fishSvg.classList.remove("copy-flip");
+        void fishSvg.getBoundingClientRect(); // restart animation on repeat clicks
+        fishSvg.classList.add("copy-flip");
+      };
+
+      fishSvg?.addEventListener("animationend", (e) => {
+        if (e.animationName === "copy-somersault") {
+          fishSvg.classList.remove("copy-flip");
+        }
+      });
 
       window.triggerSurprise = function triggerSurprise(e) {
         smile.style.display = "none";
@@ -591,18 +2083,18 @@
           surpriseMouth.style.display = "none";
           fishContainer.classList.remove("surprise");
           fishContainer.style.animationPlayState = "running";
-        }, 700);
+        }, 800);
       };
 
-      // Add listeners for fish surprise on general background click
+      // Add listeners for fish surprise on general hero click
       document.addEventListener("mousedown", (e) => {
-        // Don't double trigger if we clicked the input (it calls triggerSurprise internally)
-        if (!e.target.closest("#command-bar")) {
+        // Don't double trigger if we clicked the command bar, about content, or scroll cue
+        if (!e.target.closest("#command-bar, #about, #scroll-cue, #top-cue")) {
           triggerSurprise(e);
         }
       });
       document.addEventListener("touchstart", (e) => {
-        if (!e.target.closest("#command-bar")) {
+        if (!e.target.closest("#command-bar, #about, #scroll-cue, #top-cue")) {
           triggerSurprise(e);
         }
       });
